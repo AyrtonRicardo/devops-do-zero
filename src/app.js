@@ -112,7 +112,7 @@ function entrevista(el) {
   el.innerHTML = `<h1>Treino de entrevista</h1>
     <section class="stage ia"><h2>:i-mic: Entrevista por voz com uma IA</h2><p>A IA faz o papel do entrevistador, e você responde falando, como em uma entrevista de verdade.</p>
       <label>Assunto:<select data-a="tema"><option value="">Todos os assuntos do curso</option>${MODS.map(m => `<option value="${m.id}">${m.t}</option>`).join('')}</select></label>
-      <ol><li>Copie o texto abaixo.</li><li>No celular, abra o app de uma IA que conversa por voz, como ChatGPT, Gemini ou Claude. Cole o texto em uma conversa nova e envie.</li><li>Na mesma conversa, toque no botão de <b>voz</b> e diga: "Pode começar".</li></ol>
+      <ol><li>Copie o texto abaixo.</li><li>Abra uma IA que conversa por voz, como ChatGPT, Gemini ou Claude. Cole o texto em uma conversa nova e envie.</li><li>Na mesma conversa, toque no botão de <b>voz</b> e diga: "Pode começar".</li></ol>
       <label>Texto para copiar:<textarea rows="11" spellcheck="false"></textarea></label>${btn('copy', ':i-clipboard-list: Copiar o texto', { c: 'main' })}<div class="fb" aria-live="polite"></div>
       <p class="small">Sem modo de voz? O mesmo texto funciona digitando. IAs também erram: na dúvida, confira na lição.</p></section>
     <h2>Treine sozinho</h2><p>Leia a pergunta, responda <b>em voz alta</b> e só então abra o exemplo. Use as suas palavras; decorar soa falso.</p>
