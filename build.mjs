@@ -17,13 +17,18 @@ writeFileSync('index.html', `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DevOps do Zero</title>
 <meta name="description" content="Curso interativo de Docker e Kubernetes para quem está começando do zero.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><path fill='%231b4fb8' d='M0 0h28v28H0z'/><path fill='%23ffc933' d='M3 19a11 11 0 0 1 22 0z'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><rect fill='%231b4fb8' width='28' height='28' rx='8'/><path fill='%23ffc933' d='M3 19a11 11 0 0 1 22 0z'/></svg>">
+<script>
+// tema escolhido pela pessoa ou, se ela não escolheu, o do computador
+{ let t; try { t = localStorage.getItem('devops-do-zero-tema'); } catch {}
+document.documentElement.dataset.tema = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro'); }
+</script>
 <!-- Arquivo gerado por build.mjs. Edite os arquivos em src/. -->
 <style>
 ${css}</style>
 </head>
 <body>
-<!-- Ícones: Lucide (licença ISC). Fontes: Jost e Karla (SIL OFL 1.1). -->
+<!-- Ícones: Lucide (licença ISC). Fonte: Lexend (SIL OFL 1.1). -->
 <svg hidden aria-hidden="true">${sprite}</svg>
 <div id="app"></div>
 <div id="pop" role="status" hidden></div>

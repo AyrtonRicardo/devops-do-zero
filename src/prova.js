@@ -52,6 +52,7 @@ function prova(el) {
   const end = () => {
     const hits = qs.filter((q, j) => right(q, ans[j])).length, pct = Math.round(hits / qs.length * 100);
     S.best = Math.max(S.best ?? 0, pct); save();
+    if (pct >= 80) festa();
     const rows = MODS.map(m => { const k = qs.map((q, j) => [q, ans[j]]).filter(([q]) => q.m === m.id); return { m, n: k.length, ok: k.filter(([q, a]) => right(q, a)).length }; });
     const weak = rows.filter(r => r.ok / r.n < .7);
     el.innerHTML = `<h1>${pct >= 80 ? ':i-trophy: Aprovado!' : pct >= 60 ? ':i-dumbbell: Quase lá' : ':i-library: Vale revisar'}</h1><p class="lead">Você acertou <b>${hits} de ${qs.length}</b> (${pct}%). ${pct >= 80 ? 'Você tem uma boa base para entrevistas de nível júnior.' : 'Para ser aprovado, chegue a 80%. Pode refazer quantas vezes quiser.'}</p>

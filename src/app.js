@@ -4,16 +4,53 @@ const doneIn = m => m.steps.filter((_, i) => S.done[`${m.id}.${i}`]).length;
 const bar = p => `<div class="bar"><i style="--p:${p / 100}"></i></div>`;
 const pct = () => Math.round(MODS.reduce((n, m) => n + doneIn(m), 0) / total * 100);
 
+// ---------- mapa do curso: cada módulo é uma linha e cada lição é uma estação ----------
+const ROTA = 'M40 90H500Q525 90 543 108L602 167Q620 185 620 210Q620 235 602 253L593 262Q575 280 550 280H150Q125 280 107 298L98 307Q80 325 80 350Q80 375 98 393L117 412Q135 430 160 430H690';
+function mapa(next) {
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('d', ROTA);
+  const len = path.getTotalLength(), at = n => path.getPointAtLength(n / total * len);
+  let n = 0, lines = '', stops = '', here = total;
+  MODS.forEach((m, k) => {
+    const s = at(n), b = at(n + 1), left = b.x < s.x, side = Math.abs(b.y - s.y) > 9 && left;
+    lines += `<path class="ln l${k}" d="${ROTA}" pathLength="${total}" stroke-dasharray="${m.steps.length} ${total}" stroke-dashoffset="${-n}"/>`;
+    m.steps.forEach((x, j) => {
+      const p = at(n), href = `#/${m.id}/${j}`;
+      if (href === next) here = n;
+      stops += `<a href="${href}" tabindex="-1" class="ln l${k} ${S.done[`${m.id}.${j}`] ? 'done' : ''}" transform="translate(${p.x} ${p.y})"><title>${esc(x.t)}</title><circle class="hit" r="23"/><circle r="${j ? 8 : 17}"/>${j ? '' : `<text y="6">${k + 1}</text>`}</a>`;
+      n++;
+    });
+    stops += `<text class="nome" x="${s.x + (side ? 30 : left ? 14 : -14)}" y="${s.y + (side ? 14 : -32)}" text-anchor="${left && !side ? 'end' : 'start'}">${m.t}</text>`;
+  });
+  const p = at(total);
+  return `<svg class="mapa" viewBox="0 0 740 480" aria-hidden="true">${lines}${stops}<a href="#/prova" tabindex="-1" class="fimlinha" transform="translate(${p.x} ${p.y})"><title>Prova final</title><circle r="24"/><use href="#i-graduation-cap" x="-14" y="-14" width="28" height="28"/></a>
+    <g class="trem" style="offset-path:path('${ROTA}');offset-distance:${here / total * 100}%"><circle r="23"/><use href="#i-train-front" x="-14" y="-14" width="28" height="28"/></g></svg>`;
+}
+
+// ---------- comemoração ao terminar um módulo ou passar na prova ----------
+function festa() {
+  const f = document.createElement('div'); f.className = 'festa'; f.setAttribute('aria-hidden', 'true');
+  f.innerHTML = Array.from({ length: 70 }, (_, i) => `<i class="ln l${i % 7}" style="left:${Math.random() * 100}%;animation-delay:${Math.random() * 0.8}s;--r:${Math.random() * 900 - 450}deg"></i>`).join('');
+  document.body.append(f); setTimeout(() => f.remove(), 4000);
+}
+
+// ---------- tema claro ou escuro: segue o computador até a pessoa escolher ----------
+const root = document.documentElement;
+const temaBtn = () => {
+  const dark = root.dataset.tema === 'escuro', t = dark ? 'Usar tema claro' : 'Usar tema escuro';
+  return `<button class="tema" data-tema-troca aria-label="${t}" title="${t}">${dark ? ':i-sun:' : ':i-moon:'}</button>`;
+};
+
 function home(el) {
   let next = null;
   for (const m of MODS) { const i = m.steps.findIndex((_, i) => !S.done[`${m.id}.${i}`]); if (i >= 0) { next = `#/${m.id}/${i}`; break; } }
   const fresh = pct() === 0, now = next?.split('/')[1];
-  const row = (v, n, t, d, st, c = '') => `<li><button class="mod ${c}" data-a="go" data-v="${v}"><span class="num">${n}</span><span><b>${t}</b><span class="small">${d}</span></span><span class="st">${st}</span></button></li>`;
-  el.innerHTML = `<div class="home"><section class="intro"><h1>${fresh ? 'Seu primeiro emprego em DevOps começa em uma pastelaria' : 'Bom ver você de novo'}</h1>
+  const row = (v, n, t, d, st, steps = '') => `<button class="mod" data-a="go" data-v="${v}"><span class="num">${n}</span><span><b>${t}</b><span class="small">${d}</span>${steps}</span><span class="st">${st}</span></button>`;
+  el.className = 'home';
+  el.innerHTML = `<div class="hero"><section class="intro"><h1>${fresh ? 'Seu primeiro emprego em DevOps começa em uma pastelaria' : 'Bom ver você de novo'}</h1>
     <p class="lead">${fresh ? 'Você é júnior na PastelApp e vai aprender Docker e Kubernetes mexendo nas coisas. Não precisa saber nada antes, nem instalar nada. Aqui, quebrar é permitido.' : `Você já completou ${pct()}% das lições.`}</p>
-    <div class="row"><a class="btn main" href="${next || '#/prova'}">${fresh ? 'Começar' : next ? 'Continuar de onde parei' : 'Fazer a prova final'}</a>${fresh && S.best === null ? '' : btn('reset', ':i-refresh-cw: Recomeçar do zero')}</div></section>
-    <div><ol class="prog">${MODS.map((m, i) => { const n = doneIn(m), all = m.steps.length; return row(m.id + '/0', i + 1, m.t, m.d, n === all ? ':i-check: Completo' : `${n} de ${all} lições`, m.id === now ? 'now' : ''); }).join('')}</ol>
-    <ul class="prog tools">${row('prova', ':i-graduation-cap:', 'Prova final', PROVA.length + ' perguntas no estilo de entrevista', S.best === null ? '' : `Melhor nota: ${S.best}%`)}${row('entrevista', ':i-mic:', 'Treino de entrevista', 'Responda em voz alta e compare', '')}${row('glossario', ':i-book-open:', 'Glossário', 'Todas as palavras difíceis, explicadas', '')}</ul></div></div>`;
+    <div class="row"><a class="btn main" href="${next || '#/prova'}">${fresh ? 'Começar' : next ? 'Continuar de onde parei' : 'Fazer a prova final'}</a>${fresh && S.best === null ? '' : btn('reset', ':i-refresh-cw: Recomeçar do zero')}</div></section>${mapa(next)}</div>
+    <ol class="prog">${MODS.map((m, i) => { const n = doneIn(m), all = m.steps.length; return `<li class="ln l${i}${m.id === now ? ' now' : ''}">${row(m.id + '/0', i + 1, m.t, m.d, n === all ? ':i-check: Completo' : `${n} de ${all} lições`, `<span class="est">${m.steps.map((_, j) => `<i class="${S.done[`${m.id}.${j}`] ? 'done' : ''}"></i>`).join('')}</span>`)}</li>`; }).join('')}<li>${row('prova', ':i-graduation-cap:', 'Prova final', PROVA.length + ' perguntas no estilo de entrevista', S.best === null ? '' : `Melhor nota: ${S.best}%`)}</li></ol>
+    <ul class="prog tools">${[['entrevista', ':i-mic:', 'Treino de entrevista', 'Responda em voz alta e compare', ''], ['glossario', ':i-book-open:', 'Glossário', 'Todas as palavras difíceis, explicadas', '']].map(x => `<li>${row(...x)}</li>`).join('')}</ul>`;
   on(el, {
     go(v) { location.hash = '#/' + v; },
     reset() {
@@ -72,11 +109,12 @@ ${IA[k](s)}`;
 function lesson(el, m, i) {
   const s = m.steps[i], key = `${m.id}.${i}`, last = i === m.steps.length - 1, mi = MODS.indexOf(m);
   const next = !last ? `#/${m.id}/${i + 1}` : MODS[mi + 1] ? `#/${MODS[mi + 1].id}/0` : '#/prova';
-  el.innerHTML = `<span class="small">Módulo ${mi + 1}: ${m.t}</span><div class="steps">${m.steps.map((x, j) => `<button data-a="go" data-v="${j}" aria-label="Lição ${j + 1}: ${esc(x.t)}" title="${esc(x.t)}">${j + 1}</button>`).join('')}</div>
+  el.innerHTML = `<div class="band"><p>Módulo ${mi + 1}: ${m.t}</p><div class="steps">${m.steps.map((x, j) => `<button data-a="go" data-v="${j}" aria-label="Lição ${j + 1}: ${esc(x.t)}" title="${esc(x.t)}"></button>`).join('')}</div></div>
     <div class="lesson ${s.txt || s.c ? '' : 'solo'}"><div class="brief"><h1>${s.t}</h1>${s.txt ? `<div class="txt">${fmt(s.txt)}</div>` : ''}${s.ana ? `<div class="ana">:i-lightbulb:<p>${fmt(s.ana)}</p></div>` : ''}
     ${s.c ? `<div class="cards">${s.c.map(([e, q, a]) => `<div><h2>${e} ${q}</h2><p>${fmt(a)}</p></div>`).join('')}</div>` : ''}</div>
     <div class="bench"><div class="stage"><div class="missao"></div><div class="w"></div></div>
     <div class="after"><div>${fmt(s.after)}</div>${s.pq ? `<h2>Por que isso acontece?</h2><div>${fmt(s.pq)}</div>` : ''}${s.fig ? `<div class="fig">${s.fig.map(x => x.length === 1 ? `<b>${x}</b>` : `<span>${x}</span>`).join('')}</div>` : ''}</div>
+    <div class="fim" hidden>:i-trophy:<p><b>Módulo completo!</b> ${MODS[mi + 1] ? `Próxima parada: ${MODS[mi + 1].t}.` : 'Próxima parada: a prova final.'}</p></div>
     <details class="ia"></details>
     <div class="nav"><a class="btn" href="${i ? `#/${m.id}/${i - 1}` : '#/'}">Voltar</a><a class="btn nx" href="${next}"></a></div></div></div>`;
   const draw = () => {
@@ -86,19 +124,28 @@ function lesson(el, m, i) {
     el.querySelector('.after').classList.toggle('show', !!ok);
     const nx = el.querySelector('.nx'); nx.classList.toggle('main', !!ok);
     nx.textContent = !ok ? 'Pular por enquanto' : !last ? 'Próxima lição' : MODS[mi + 1] ? 'Próximo módulo' : 'Ir para a prova final';
-    el.querySelectorAll('.steps button').forEach((b, j) => { b.className = (S.done[`${m.id}.${j}`] ? 'done ' : '') + (j === i ? 'cur' : ''); });
+    el.querySelectorAll('.steps button').forEach((b, j) => {
+      const d = S.done[`${m.id}.${j}`];
+      b.className = (d ? 'done ' : '') + (j === i ? 'cur' : '');
+      b.toggleAttribute('aria-current', j === i);
+      b.innerHTML = `<span>${j === i ? ':i-train-front:' : d ? ':i-check:' : j + 1}</span>`;
+    });
     const p = document.querySelector('header .bar i'); p.style.setProperty('--p', pct() / 100); document.querySelector('header .pct').textContent = pct() + '%';
   };
   ajuda(el.querySelector('.ia'), s);
   on(el.querySelector('.steps'), { go(j) { location.hash = `#/${m.id}/${j}`; } });
-  s.w(el.querySelector('.w'), () => { if (!S.done[key]) { S.done[key] = 1; save(); draw(); } });
+  s.w(el.querySelector('.w'), () => { if (!S.done[key]) {
+    S.done[key] = 1; save(); draw();
+    if (doneIn(m) === m.steps.length) { el.querySelector('.fim').hidden = false; festa(); }
+  } });
   draw();
 }
 
 function render() {
   stopTimers(); pop.hidden = true;
   const [a, b] = location.hash.replace(/^#\/?/, '').split('/'), m = MODS.find(x => x.id === a);
-  app.innerHTML = `<header><button class="logo" data-home><svg viewBox="0 0 28 28" aria-hidden="true"><path class="mark-a" d="M0 0h28v28H0z"/><path class="mark-b" d="M3 19a11 11 0 0 1 22 0z"/></svg>DevOps do Zero</button>${bar(pct())}<span class="pct">${pct()}%</span></header><main></main>`;
+  app.className = m ? 'ln l' + MODS.indexOf(m) : '';
+  app.innerHTML = `<header><button class="logo" data-home><svg viewBox="0 0 28 28" aria-hidden="true"><rect class="mark-a" width="28" height="28" rx="8"/><path class="mark-b" d="M3 19a11 11 0 0 1 22 0z"/></svg>DevOps do Zero</button>${bar(pct())}<span class="pct">${pct()}%</span>${temaBtn()}</header><main></main>`;
   const el = app.querySelector('main');
   if (m) lesson(el, m, Math.min(Math.max(0, +b || 0), m.steps.length - 1));
   else if (a === 'prova') { el.innerHTML = '<div class="page"></div>'; prova(el.firstChild); }
@@ -110,6 +157,12 @@ function render() {
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-g]');
   if (e.target.closest('[data-home]')) location.hash = '#/';
+  const t = e.target.closest('[data-tema-troca]');
+  if (t) {
+    root.dataset.tema = root.dataset.tema === 'escuro' ? 'claro' : 'escuro';
+    try { localStorage.setItem('devops-do-zero-tema', root.dataset.tema); } catch {}
+    t.outerHTML = temaBtn(); document.querySelector('.tema').focus();
+  }
   pop.hidden = !g;
   if (g) pop.innerHTML = `<b>${g.dataset.g}</b>: ${G[g.dataset.g]}`;
 });

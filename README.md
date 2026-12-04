@@ -23,10 +23,11 @@ Pronto! Funciona no computador e no celular.
 ## Como estudar
 
 - Siga os módulos **na ordem**. Cada um usa o que você viu no anterior.
-- Cada lição tem uma missão. Quando ela ficar azul, com um sinal de certo, você terminou.
+- Cada lição tem uma missão. Quando ela ficar verde, com um sinal de certo, você terminou.
 - Palavra sublinhada de azul? Clique nela para ver o que significa.
 - Travou? No fim de cada lição, abra **Não entendeu? Peça ajuda a uma IA**. Ali tem um texto pronto para copiar e colar no ChatGPT, Claude ou Gemini.
 - Faça um módulo por dia, sem pressa. O curso todo leva de 6 a 9 horas.
+- Prefere fundo escuro? Clique na **lua**, no canto de cima. O sol volta para o claro.
 - Quer fazer tudo de novo? Na página inicial, clique em **Recomeçar do zero**.
 - Seu progresso fica salvo no navegador. Use sempre o **mesmo navegador**. Se baixou o arquivo, deixe na **mesma pasta**.
 
