@@ -10,12 +10,18 @@ function home(el) {
   const fresh = pct() === 0;
   el.innerHTML = `<h1 style="font-size:2rem">${fresh ? 'Seu primeiro emprego em DevOps começa em uma pastelaria' : 'Bom ver você de novo'}</h1>
     <p class="lead">${fresh ? 'Você é júnior na PastelApp e vai aprender Docker e Kubernetes mexendo nas coisas. Não precisa saber nada antes, nem instalar nada. Aqui, quebrar é permitido.' : `Você já completou ${pct()}% das lições.`}</p>
-    <a class="btn main" href="${next || '#/prova'}" style="display:inline-block;text-decoration:none">${fresh ? 'Começar' : next ? 'Continuar de onde parei' : 'Fazer a prova final'}</a>
+    <div class="row"><a class="btn main" href="${next || '#/prova'}" style="text-decoration:none">${fresh ? 'Começar' : next ? 'Continuar de onde parei' : 'Fazer a prova final'}</a>${fresh && S.best === null ? '' : btn('reset', '🔄 Recomeçar do zero')}</div>
     <div class="mods">${MODS.map((m, i) => `<button class="mod" data-a="go" data-v="${m.id}/0"><span class="ico">${m.ico}</span><b>${i + 1}. ${m.t}</b><span class="small">${m.d}</span>${bar(doneIn(m) / m.steps.length * 100)}<span class="small">${doneIn(m)} de ${m.steps.length} lições</span></button>`).join('')}
     <button class="mod" data-a="go" data-v="prova"><span class="ico">🎓</span><b>Prova final</b><span class="small">${PROVA.length} perguntas no estilo de entrevista${S.best === null ? '' : `. Melhor nota: ${S.best}%`}</span></button>
     <button class="mod" data-a="go" data-v="entrevista"><span class="ico">🎤</span><b>Treino de entrevista</b><span class="small">Responda em voz alta e compare</span></button>
     <button class="mod" data-a="go" data-v="glossario"><span class="ico">📖</span><b>Glossário</b><span class="small">Todas as palavras difíceis, explicadas</span></button></div>`;
-  on(el, { go(v) { location.hash = '#/' + v; } });
+  on(el, {
+    go(v) { location.hash = '#/' + v; },
+    reset() {
+      if (!confirm('Recomeçar o curso do zero? Seu progresso e a nota da prova serão apagados.')) return;
+      S = { done: {}, best: null }; save(); render();
+    },
+  });
 }
 
 // ---------- pedir ajuda a uma IA ----------

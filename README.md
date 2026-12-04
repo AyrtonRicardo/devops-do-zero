@@ -20,6 +20,7 @@ Pronto! Depois de baixado, funciona até sem internet.
 - Palavra com pontinhos embaixo? Clique nela para ver o que significa.
 - Travou? No fim de cada lição, abra **🤖 Não entendeu? Peça ajuda a uma IA**. Ali tem um texto pronto para copiar e colar no ChatGPT, Claude ou Gemini.
 - Faça um módulo por dia, sem pressa. O curso todo leva de 6 a 9 horas.
+- Quer fazer tudo de novo? Na página inicial, clique em **🔄 Recomeçar do zero**.
 - Seu progresso fica salvo no navegador. Use sempre o **mesmo navegador** e deixe o arquivo na **mesma pasta**.
 
 | Módulo | O que você aprende |
