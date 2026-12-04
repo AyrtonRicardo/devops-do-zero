@@ -20,8 +20,8 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const rid = (n = 5) => Array.from({ length: n }, () => pick('bcdfghjklmnpqrstvwxz2456789')).join('');
 const btn = (a, label, o = {}) => `<button class="btn ${o.c || ''}" data-a="${a}" ${o.v !== undefined ? `data-v="${o.v}"` : ''} ${o.off ? 'disabled' : ''}>${label}</button>`;
 const msg = (t, c = '') => `<p class="msg ${c}" aria-live="polite">${t}</p>`;
-const pod = (label, c = '', k = '') => `<span class="pod ${c}" data-k="${k || label}">${label}</span>`;
-const meter = (pct, bad) => `<div class="meter ${bad ? 'bad' : ''}"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>`;
+const pod = (label, c = '', k = '') => `<span class="pod ${c}" data-k="${k || label.replace(/<[^>]*>/g, '').trim()}">${label}</span>`;
+const meter = (pct, bad) => `<div class="meter ${bad ? 'bad' : ''}"><i style="--p:${Math.max(0, Math.min(100, pct)) / 100}"></i></div>`;
 
 // [[termo]] ou [[termo|texto]] vira um botão que explica a palavra
 const fmt = s => s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, k, t) => `<button class="g" data-g="${k}">${t || k}</button>`);
@@ -60,7 +60,7 @@ const quiz = qs => (el, done) => {
       if (v === '0') {
         b.classList.add('ok');
         box.querySelectorAll('.opt').forEach(x => x.disabled = true);
-        out.innerHTML = msg('✅ ' + q.e, 'ok');
+        out.innerHTML = msg(':i-check: ' + q.e, 'ok');
         if (!--left) done();
       } else {
         b.classList.add('bad'); b.disabled = true;
@@ -81,7 +81,7 @@ const match = (rows, opts) => (el, done) => {
       const fb = el.querySelector('.fb');
       if (v === r[1]) {
         ok.add(i); s.disabled = true; s.closest('.match').classList.add('ok');
-        fb.innerHTML = msg(`✅ <b>${r[1]}</b>: ${r[2]}`, 'ok');
+        fb.innerHTML = msg(`:i-check: <b>${r[1]}</b>: ${r[2]}`, 'ok');
         if (ok.size === rows.length) done();
       } else fb.innerHTML = msg(`Não é <b>${esc(v)}</b>. Leia a frase de novo e tente outra opção.`, 'bad');
     },
@@ -104,14 +104,14 @@ const yaml = (tpl, blanks, good) => (el, done) => {
 // ---------- terminal de mentira ----------
 const term = make => (el, done) => {
   const t = make(), did = new Set(), hist = []; let hi = 0;
-  el.innerHTML = `<div class="grid2"><div><ul class="todo"></ul>${btn('hint', '💡 Mostrar o comando')}<div class="fb"></div></div><div class="view"></div></div>
-    <div class="term" style="margin-top:14px"><div class="out" tabindex="0" aria-label="Saída do terminal">Digite um comando e aperte Enter. Nada aqui afeta o seu computador.\n</div>
+  el.innerHTML = `<div class="grid2"><div class="left"><ul class="todo"></ul>${btn('hint', ':i-lightbulb: Mostrar o comando')}<div class="fb"></div></div><div class="view"></div></div>
+    <div class="term"><div class="out" tabindex="0" aria-label="Saída do terminal">Digite um comando e aperte Enter. Nada aqui afeta o seu computador.\n</div>
     <form><span>$</span><input type="text" aria-label="Comando" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"><button class="btn on">Enter</button></form></div>`;
   const out = el.querySelector('.out'), inp = el.querySelector('input');
   const cur = () => t.tasks.findIndex((_, i) => !did.has(i));
   const draw = () => {
     const c = cur();
-    el.querySelector('.todo').innerHTML = t.tasks.map((k, i) => `<li class="${did.has(i) ? 'done' : ''}">${did.has(i) ? '✅' : i === c ? '👉' : '▫️'} ${i === c ? `<b>${k.t}</b>` : k.t}</li>`).join('');
+    el.querySelector('.todo').innerHTML = t.tasks.map((k, i) => `<li class="${did.has(i) ? 'done' : ''}">${did.has(i) ? ':i-check:' : i === c ? ':i-arrow-right:' : ':i-square:'} ${i === c ? `<b>${k.t}</b>` : k.t}</li>`).join('');
     paint(el.querySelector('.view'), t.view());
   };
   on(el, { hint() { const c = cur(); el.querySelector('.fb').innerHTML = msg(c < 0 ? 'Você já fez tudo. Explore à vontade.' : `Digite: <code>${esc(t.tasks[c].c)}</code>`); } });

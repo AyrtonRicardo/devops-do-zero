@@ -1,4 +1,4 @@
-const mini = (a, b) => `<div class="pods" style="margin:8px 0">${'x'.repeat(a).split('').map(() => pod('v1')).join('')}${'x'.repeat(b).split('').map(() => pod('v2', 'v2')).join('')}</div>`;
+const mini = (a, b) => `<div class="pods">${'x'.repeat(a).split('').map(() => pod('v1')).join('')}${'x'.repeat(b).split('').map(() => pod('v2', 'v2')).join('')}</div>`;
 // m = módulo; o[0] = resposta certa; map = responder clicando no mapa do cluster; v = figura
 const PROVA = [
   { m: 'docker', q: 'O entrevistador pergunta: "O que é um container?"', o: ['Um processo isolado que roda com tudo que o programa precisa', 'Um servidor físico dedicado a um programa', 'Um arquivo compactado com o código-fonte'], e: 'Ele usa o núcleo do sistema da máquina e leva suas próprias dependências.' },
@@ -47,18 +47,18 @@ function prova(el) {
     const q = qs[i];
     paint(el, `<h1>Prova final</h1><p class="small">Pergunta ${i + 1} de ${qs.length}. O resultado aparece no fim.</p>${meter(i / qs.length * 100)}
       <div class="stage"><div class="q"><b>${q.q}</b>${q.v ? q.v() : ''}${q.map ? clusterMap({ hot: ans[i] }) : q.opts.map((t, j) => `<button class="opt ${ans[i] === t ? 'sel' : ''}" data-a="o" data-v="${j}">${t}</button>`).join('')}</div></div>
-      <div class="nav">${btn('back', '← Voltar', { off: !i })}${btn('next', i === qs.length - 1 ? 'Ver meu resultado' : 'Próxima →', { c: 'main', off: !ans[i] })}</div>`);
+      <div class="nav">${btn('back', 'Voltar', { off: !i })}${btn('next', i === qs.length - 1 ? 'Ver meu resultado' : 'Próxima', { c: 'main', off: !ans[i] })}</div>`);
   };
   const end = () => {
     const hits = qs.filter((q, j) => right(q, ans[j])).length, pct = Math.round(hits / qs.length * 100);
     S.best = Math.max(S.best ?? 0, pct); save();
     const rows = MODS.map(m => { const k = qs.map((q, j) => [q, ans[j]]).filter(([q]) => q.m === m.id); return { m, n: k.length, ok: k.filter(([q, a]) => right(q, a)).length }; });
     const weak = rows.filter(r => r.ok / r.n < .7);
-    el.innerHTML = `<h1>${pct >= 80 ? '🏆 Aprovado!' : pct >= 60 ? '💪 Quase lá' : '📚 Vale revisar'}</h1><p class="lead">Você acertou <b>${hits} de ${qs.length}</b> (${pct}%). ${pct >= 80 ? 'Você tem uma boa base para entrevistas de nível júnior.' : 'Para ser aprovado, chegue a 80%. Pode refazer quantas vezes quiser.'}</p>
-      <div class="stage"><h2 style="font-size:1.2rem">Por assunto</h2>${rows.map(r => `<p style="margin:12px 0 0"><b>${r.m.ico} ${r.m.t}</b>: ${r.ok} de ${r.n}</p>${meter(r.ok / r.n * 100, r.ok / r.n < .7)}`).join('')}</div>
-      ${weak.length ? `<h2 style="font-size:1.2rem">Revise estes assuntos</h2><div class="row" style="margin:12px 0 20px">${weak.map(r => `<a class="btn" href="#/${r.m.id}/0" style="text-decoration:none">${r.m.ico} ${r.m.t}</a>`).join('')}</div>` : ''}
-      <h2 style="font-size:1.2rem">Correção</h2>${qs.map((q, j) => { const ok = right(q, ans[j]), nm = x => q.map ? COMPS[x][1] : x; return `<details><summary>${ok ? '✅' : '❌'} ${q.q}</summary>${q.v ? q.v() : ''}${ok ? '' : `<p>Sua resposta: ${nm(ans[j])}</p>`}<p>Resposta certa: <b>${nm(q.map ? q.a : q.o[0])}</b></p><p>${q.e}</p></details>`; }).join('')}
-      <div class="nav"><a class="btn" href="#/" style="text-decoration:none">← Início</a>${btn('again', 'Fazer de novo', { c: 'main' })}</div>`;
+    el.innerHTML = `<h1>${pct >= 80 ? ':i-trophy: Aprovado!' : pct >= 60 ? ':i-dumbbell: Quase lá' : ':i-library: Vale revisar'}</h1><p class="lead">Você acertou <b>${hits} de ${qs.length}</b> (${pct}%). ${pct >= 80 ? 'Você tem uma boa base para entrevistas de nível júnior.' : 'Para ser aprovado, chegue a 80%. Pode refazer quantas vezes quiser.'}</p>
+      <div class="stage"><h2>Por assunto</h2>${rows.map(r => `<p><b>${r.m.ico} ${r.m.t}</b>: ${r.ok} de ${r.n}</p>${meter(r.ok / r.n * 100, r.ok / r.n < .7)}`).join('')}</div>
+      ${weak.length ? `<h2>Revise estes assuntos</h2><div class="row">${weak.map(r => `<a class="btn" href="#/${r.m.id}/0">${r.m.ico} ${r.m.t}</a>`).join('')}</div>` : ''}
+      <h2>Correção</h2><div class="list">${qs.map((q, j) => { const ok = right(q, ans[j]), nm = x => q.map ? COMPS[x][1] : x; return `<details><summary>${ok ? ':i-check:' : ':i-x:'} ${q.q}</summary>${q.v ? q.v() : ''}${ok ? '' : `<p>Sua resposta: ${nm(ans[j])}</p>`}<p>Resposta certa: <b>${nm(q.map ? q.a : q.o[0])}</b></p><p>${q.e}</p></details>`; }).join('')}</div>
+      <div class="nav"><a class="btn" href="#/">Início</a>${btn('again', 'Fazer de novo', { c: 'main' })}</div>`;
     scrollTo(0, 0);
   };
   on(el, { o(v) { ans[i] = qs[i].opts[v]; show(); }, comp(v) { ans[i] = v; show(); }, back() { i--; show(); }, next() { if (i === qs.length - 1) end(); else { i++; show(); scrollTo(0, 0); } }, again: () => render() });

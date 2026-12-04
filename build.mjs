@@ -1,19 +1,30 @@
 // Junta src/ em um único index.html, que abre com dois cliques e funciona sem internet.
 import { readFileSync as r, writeFileSync } from 'node:fs';
 const js = ['core', 'sims', 'docker', 'k8s', 'arquitetura', 'rede', 'storage', 'autoscaling', 'deploy', 'prova', 'app'];
-const src = js.map(f => r(`src/${f}.js`, 'utf8')).join('\n');
+// :i-nome: no texto vira um ícone de src/icons.json
+const icons = JSON.parse(r('src/icons.json', 'utf8'));
+const src = js.map(f => r(`src/${f}.js`, 'utf8')).join('\n').replace(/:i-([a-z0-9-]+):/g, (_, n) => {
+  if (!icons[n]) throw Error('ícone desconhecido: ' + n);
+  return `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+});
+const { _: _license, ...draw } = icons;
+const sprite = Object.entries(draw).map(([n, d]) => `<symbol id="i-${n}" viewBox="0 0 24 24">${d}</symbol>`).join('');
+const css = r('src/style.css', 'utf8').replace(/url\((fonts\/[^)]+)\)/g, (_, f) => `url(data:font/woff2;base64,${r('src/' + f, 'base64')})`);
 writeFileSync('index.html', `<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DevOps do Zero</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥟</text></svg>">
+<meta name="description" content="Curso interativo de Docker e Kubernetes para quem está começando do zero.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><path fill='%231b4fb8' d='M0 0h28v28H0z'/><path fill='%23ffc933' d='M3 19a11 11 0 0 1 22 0z'/></svg>">
 <!-- Arquivo gerado por build.mjs. Edite os arquivos em src/. -->
 <style>
-${r('src/style.css', 'utf8')}</style>
+${css}</style>
 </head>
 <body>
+<!-- Ícones: Lucide (licença ISC). Fontes: Jost e Karla (SIL OFL 1.1). -->
+<svg hidden aria-hidden="true">${sprite}</svg>
 <div id="app"></div>
 <div id="pop" role="status" hidden></div>
 <script>

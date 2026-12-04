@@ -1,11 +1,11 @@
 mod({
-  id: 'deploy', ico: '🚀', t: 'Estratégias de deploy', d: 'Rolling update, blue-green e canary',
+  id: 'deploy', ico: ':i-rocket:', t: 'Estratégias de deploy', d: 'Rolling update, blue-green e canary',
   steps: [
     {
       t: 'Três jeitos de trocar a versão',
       c: [
-        ['🛑', 'Por que não desligar e ligar de novo?', 'Porque, nesse intervalo, o cliente vê um erro. Um minuto na sexta à noite são muitos pastéis perdidos.'],
-        ['👥', 'Por que manter duas versões juntas?', 'Para sempre haver alguém atendendo. Só que as duas precisam funcionar com o mesmo banco de dados, e isso exige cuidado.'],
+        [':i-octagon-x:', 'Por que não desligar e ligar de novo?', 'Porque, nesse intervalo, o cliente vê um erro. Um minuto na sexta à noite são muitos pastéis perdidos.'],
+        [':i-users:', 'Por que manter duas versões juntas?', 'Para sempre haver alguém atendendo. Só que as duas precisam funcionar com o mesmo banco de dados, e isso exige cuidado.'],
       ],
       pq: 'As três estratégias respondem à mesma pergunta: <b>quem recebe a versão nova, e quando?</b> No rolling, os clientes mudam aos poucos, junto com os Pods. No blue-green, todos de uma vez. No canary, um grupo pequeno vai na frente.',
       ia: ['as estratégias de deploy rolling update, blue-green e canary, com vantagens e desvantagens', 'uma linha do tempo para cada estratégia, mostrando os Pods da versão 1 e da versão 2 em cada momento'],
@@ -15,12 +15,12 @@ mod({
         // [Pods v1, Pods v2, % dos clientes na v2, explicação]
         const F = {
           'Rolling update': [[4, 0, 0, 'Todos na versão 1.'], [3, 1, 25, 'Liga um Pod da versão 2 e tira um da versão 1.'], [2, 2, 50, 'As duas versões atendem ao mesmo tempo.'], [1, 3, 75, 'Quase lá.'], [0, 4, 100, 'Pronto. A loja nunca saiu do ar.']],
-          'Blue-green': [[4, 0, 0, 'O ambiente azul atende os clientes.'], [4, 4, 0, 'Montamos um ambiente verde completo, sem clientes. Dá para testar com calma, mas ocupa o dobro de máquinas.'], [4, 4, 100, 'Viramos a chave: todos vão para o verde de uma vez. O azul fica de reserva.'], [0, 4, 100, 'Deu certo? O azul pode ser desligado.']],
+          'Blue-green': [[4, 0, 0, 'O ambiente "azul" atende os clientes.'], [4, 4, 0, 'Montamos o ambiente "verde" completo, sem clientes. Dá para testar com calma, mas ocupa o dobro de máquinas.'], [4, 4, 100, 'Viramos a chave: todos vão para o "verde" de uma vez. O "azul" fica de reserva.'], [0, 4, 100, 'Deu certo? O "azul" pode ser desligado.']],
           'Canary': [[9, 0, 0, 'Todos na versão 1.'], [9, 1, 10, 'Só 10% dos clientes recebem a versão 2. Observamos erros e reclamações.'], [5, 5, 50, 'Tudo bem? Aumentamos para 50%.'], [0, 10, 100, 'Nenhum problema. Liberado para todos.']],
         };
         let k = 'Rolling update', n = 0; const seen = new Set();
-        const draw = () => { const [a, b, p, t] = F[k][n]; paint(el, `<div class="row">${Object.keys(F).map(x => btn('k', (seen.has(x) ? '✅ ' : '') + x, { v: x, c: x === k ? 'on' : '' })).join('')}</div>
-          <div class="pods" style="margin:16px 0">${Array.from({ length: a }, (_, i) => pod('v1', '', k + 'a' + i)).join('')}${Array.from({ length: b }, (_, i) => pod('v2', 'v2', k + 'b' + i)).join('')}</div>
+        const draw = () => { const [a, b, p, t] = F[k][n]; paint(el, `<div class="row">${Object.keys(F).map(x => btn('k', (seen.has(x) ? ':i-check: ' : '') + x, { v: x, c: x === k ? 'on' : '' })).join('')}</div>
+          <div class="pods">${Array.from({ length: a }, (_, i) => pod('v1', '', k + 'a' + i)).join('')}${Array.from({ length: b }, (_, i) => pod('v2', 'v2', k + 'b' + i)).join('')}</div>
           <b>Clientes na versão 2: ${p}%</b>${meter(p)}${btn('n', 'Próximo passo', { c: 'main', off: n === F[k].length - 1 })}${msg(t)}`); };
         on(el, { k(v) { k = v; n = 0; draw(); }, n() { n++; if (n === F[k].length - 1) seen.add(k); draw(); if (seen.size === 3) done(); } });
         draw();
@@ -31,11 +31,11 @@ mod({
     {
       t: 'E se a versão nova tiver um bug?',
       c: [
-        ['🐛', 'O que é um bug?', 'Um defeito no programa. Os testes pegam muitos, mas alguns só aparecem com clientes de verdade.'],
-        ['🩺', 'O que é monitoramento?', 'Programas que medem o app o tempo todo: quantos erros, quanta demora. São eles que avisam que algo vai mal.'],
+        [':i-bug:', 'O que é um bug?', 'Um defeito no programa. Os testes pegam muitos, mas alguns só aparecem com clientes de verdade.'],
+        [':i-stethoscope:', 'O que é monitoramento?', 'Programas que medem o app o tempo todo: quantos erros, quanta demora. São eles que avisam que algo vai mal.'],
       ],
       pq: 'O estrago depende de quantos clientes estão na versão ruim e por quanto tempo. No blue-green, eram todos. No canary, só 10%, durante o mesmo tempo. No rolling, o número cresceu a cada passo e diminuiu aos poucos na volta.',
-      fig: ['👥 Clientes na versão 2', '×', '⏱️ Tempo', '=', '💥 Estrago'],
+      fig: [':i-users: Clientes na versão 2', '×', ':i-timer: Tempo', '=', ':i-bomb: Estrago'],
       ia: ['por que um bug atinge quantidades diferentes de clientes em rolling update, blue-green e canary', 'um gráfico simples para cada estratégia, com o tempo na horizontal e os clientes afetados na vertical'],
       txt: `<p>São 100 clientes a cada instante. O monitoramento demora um pouco para notar o erro, e então é feito o [[rollback]].</p>`,
       m: 'Lance uma versão boa. Depois, lance uma com bug e compare.',
@@ -45,8 +45,8 @@ mod({
         const bug = [t => [0, 10, 20, 30, 20, 10][t] ?? 0, t => t >= 4 && t < 7 ? 100 : 0, t => t >= 1 && t < 4 ? 10 : 0];
         const pods = [p => [10 - p / 10, p / 10], (p, t, b) => [!b && t >= 8 ? 0 : 10, t < 1 ? 0 : 10], p => [10 - p / 10, p / 10]];
         let t = 0, isBug = false, live = false, hit = [0, 0, 0], ran = new Set(), m = 'Escolha o que lançar.';
-        const draw = () => paint(el, `<div class="row">${btn('go', '🚀 Lançar versão boa', { v: 'ok', c: 'main', off: live })}${btn('go', '🐛 Lançar versão com bug', { v: 'bug', c: 'bad', off: live })}</div>
-          <div class="grid3" style="margin-top:14px">${N.map((n, i) => { const p = (isBug ? bug : good)[i](t), [a, b] = pods[i](p, t, isBug); return `<div class="box"><h3>${n}</h3><div class="pods">${Array.from({ length: a }, (_, j) => pod('1', '', `${i}a${j}`)).join('')}${Array.from({ length: b }, (_, j) => pod('2', 'v2', `${i}b${j}`)).join('')}</div><span class="small">${p}% na versão 2</span>${meter(p, isBug)}<span class="small">Clientes que pegaram o bug</span><br><span class="num">${hit[i]}</span></div>`; }).join('')}</div>${msg(m)}<p class="small">Números ilustrativos.</p>`);
+        const draw = () => paint(el, `<div class="row">${btn('go', ':i-rocket: Lançar versão boa', { v: 'ok', c: 'main', off: live })}${btn('go', ':i-bug: Lançar versão com bug', { v: 'bug', c: 'bad', off: live })}</div>
+          <div class="grid3">${N.map((n, i) => { const p = (isBug ? bug : good)[i](t), [a, b] = pods[i](p, t, isBug); return `<div class="box"><h3>${n}</h3><div class="pods">${Array.from({ length: a }, (_, j) => pod('1', '', `${i}a${j}`)).join('')}${Array.from({ length: b }, (_, j) => pod('2', 'v2', `${i}b${j}`)).join('')}</div><span class="small">${p}% na versão 2</span>${meter(p, isBug)}<span class="small">Clientes que pegaram o bug</span><span class="num">${hit[i]}</span></div>`; }).join('')}</div>${msg(m)}<p class="small">Números ilustrativos.</p>`);
         on(el, { go(v) {
           isBug = v === 'bug'; t = 0; hit = [0, 0, 0]; live = true; m = 'Lançando…'; draw();
           const id = setInterval(() => {
@@ -63,8 +63,8 @@ mod({
     {
       t: 'Incidente: a versão que não sobe',
       c: [
-        ['🔍', 'Por onde começo a investigar?', '<code>get pods</code> mostra <b>qual</b> Pod está mal. <code>describe pod</code> mostra <b>por quê</b>, na parte Events (acontecimentos).'],
-        ['⏪', 'Por que voltar antes de consertar?', 'Porque assim o risco acaba primeiro, e você procura a causa com calma.'],
+        [':i-search:', 'Por onde começo a investigar?', '<code>get pods</code> mostra <b>qual</b> Pod está mal. <code>describe pod</code> mostra <b>por quê</b>, na parte Events (acontecimentos).'],
+        [':i-undo-2:', 'Por que voltar antes de consertar?', 'Porque assim o risco acaba primeiro, e você procura a causa com calma.'],
       ],
       pq: 'A imagem 3.0 nunca foi enviada ao registry. Lembra do <code>docker push</code>? O node tentou baixar algo que não existe e ficou repetindo a tentativa. Como o Pod novo nunca ficou pronto, o Kubernetes manteve os antigos atendendo.',
       ia: ['o que é ImagePullBackOff no Kubernetes, quais são as causas comuns e como investigar e voltar a versão', 'uma árvore de decisão para investigar um Pod que não sobe, com o comando kubectl de cada passo'],

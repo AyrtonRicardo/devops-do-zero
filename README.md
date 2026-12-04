@@ -6,22 +6,29 @@ Um curso interativo de **Docker e Kubernetes** para quem nunca mexeu com isso. V
 
 ## Como começar
 
-1. Na lista de arquivos desta página, clique em **`index.html`**. Vai aparecer um monte de código. É normal, pode ignorar.
-2. No canto direito, acima do código, clique no botão de **baixar** (a setinha para baixo ⬇️, "Download raw file").
-3. Abra o arquivo baixado com **dois cliques**. O curso abre no navegador.
-4. Clique em **Começar**.
+1. Abra **https://ayrtonricardo.github.io/devops-do-zero/**
+2. Clique em **Começar**.
 
-Pronto! Depois de baixado, funciona até sem internet.
+Pronto! Funciona no computador e no celular.
+
+<details>
+<summary>Quero usar sem internet</summary>
+
+1. Na lista de arquivos desta página, clique em **`index.html`**. Vai aparecer um monte de código. É normal, pode ignorar.
+2. No canto direito, acima do código, clique no botão de **baixar** (a setinha para baixo, "Download raw file").
+3. Abra o arquivo baixado com **dois cliques**.
+
+</details>
 
 ## Como estudar
 
 - Siga os módulos **na ordem**. Cada um usa o que você viu no anterior.
-- Cada lição tem uma missão 🎯. Quando ela ficar verde ✅, você terminou.
-- Palavra com pontinhos embaixo? Clique nela para ver o que significa.
-- Travou? No fim de cada lição, abra **🤖 Não entendeu? Peça ajuda a uma IA**. Ali tem um texto pronto para copiar e colar no ChatGPT, Claude ou Gemini.
+- Cada lição tem uma missão. Quando ela ficar azul, com um sinal de certo, você terminou.
+- Palavra sublinhada de azul? Clique nela para ver o que significa.
+- Travou? No fim de cada lição, abra **Não entendeu? Peça ajuda a uma IA**. Ali tem um texto pronto para copiar e colar no ChatGPT, Claude ou Gemini.
 - Faça um módulo por dia, sem pressa. O curso todo leva de 6 a 9 horas.
-- Quer fazer tudo de novo? Na página inicial, clique em **🔄 Recomeçar do zero**.
-- Seu progresso fica salvo no navegador. Use sempre o **mesmo navegador** e deixe o arquivo na **mesma pasta**.
+- Quer fazer tudo de novo? Na página inicial, clique em **Recomeçar do zero**.
+- Seu progresso fica salvo no navegador. Use sempre o **mesmo navegador**. Se baixou o arquivo, deixe na **mesma pasta**.
 
 | Módulo | O que você aprende |
 |---|---|
@@ -39,8 +46,8 @@ Pronto! Depois de baixado, funciona até sem internet.
 - **Abriu um monte de texto em vez do curso:** clique no arquivo com o botão direito, depois em **Abrir com**, e escolha o navegador.
 - **Meu progresso sumiu:** confira se é o mesmo navegador e se o arquivo não mudou de pasta. Janela anônima não salva o progresso.
 
-- **Saiu uma versão nova do curso:** baixe o `index.html` de novo e coloque no lugar do antigo, com o mesmo nome.
+- **Saiu uma versão nova do curso:** no site, é só recarregar a página. Se você baixou o arquivo, baixe o `index.html` de novo e coloque no lugar do antigo, com o mesmo nome.
 
 ## Para quem quiser editar o curso
 
-Os textos e exercícios ficam em `src/`. Depois de mudar algo, rode `node build.mjs` para gerar o `index.html` de novo.
+Os textos e exercícios ficam em `src/`. Depois de mudar algo, rode `node build.mjs` para gerar o `index.html` de novo. Cada envio para a branch `main` publica o site automaticamente.

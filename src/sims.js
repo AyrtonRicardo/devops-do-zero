@@ -50,8 +50,8 @@ function dockerSim() {
       default: return 'Aqui funcionam: docker build, images, run, ps, logs, stop, start e rm.';
     }
   };
-  s.view = () => `<div class="box"><h3>📦 Imagens</h3><div class="pods">${s.imgs.map(x => pod(`${esc(x.n)}:${esc(x.t)}`, 'ds', x.id)).join('') || '<span class="small">nenhuma ainda</span>'}</div></div>
-    <div class="box" style="margin-top:10px"><h3>🍱 Containers</h3><div class="pods">${s.cs.map(c => pod(`${esc(c.name)} ${c.up ? '● ligado' : '○ parado'}`, c.up ? '' : 'wait', c.id + c.up)).join('') || '<span class="small">nenhum ainda</span>'}</div></div>`;
+  s.view = () => `<div class="box"><h3>:i-package: Imagens</h3><div class="pods">${s.imgs.map(x => pod(`${esc(x.n)}:${esc(x.t)}`, 'ds', x.id)).join('') || '<span class="small">nenhuma ainda</span>'}</div></div>
+    <div class="box"><h3>:i-container: Containers</h3><div class="pods">${s.cs.map(c => pod(`${esc(c.name)} ${c.up ? 'ligado' : 'parado'}`, c.up ? '' : 'wait', c.id + c.up)).join('') || '<span class="small">nenhum ainda</span>'}</div></div>`;
   return s;
 }
 
@@ -126,6 +126,6 @@ function kubeSim(deployed) {
     }
     return 'Aqui funcionam: kubectl get, apply, scale, delete pod, describe pod, logs, set image e rollout (status ou undo).';
   };
-  s.view = () => `<div class="box"><h3>☸️ Deployment loja ${s.dep ? `(quer ${s.dep.n})` : ''}</h3><div class="pods">${s.pods.map(p => pod(p.n.slice(-5) + (p.ok ? '' : ' ⚠️'), !p.ok ? 'dead' : p.img.endsWith('2.0') ? 'v2' : '', p.n)).join('') || '<span class="small">nenhum Pod ainda</span>'}</div><p class="small">${s.dep ? `No ar: ${s.dep.stable}` : 'O cluster está vazio.'}</p></div>`;
+  s.view = () => `<div class="box"><h3>:i-ship-wheel: Deployment loja ${s.dep ? `(quer ${s.dep.n})` : ''}</h3><div class="pods">${s.pods.map(p => pod(p.n.slice(-5) + (p.ok ? '' : ' :i-triangle-alert:'), !p.ok ? 'dead' : p.img.endsWith('2.0') ? 'v2' : '', p.n)).join('') || '<span class="small">nenhum Pod ainda</span>'}</div><p class="small">${s.dep ? `No ar: ${s.dep.stable}` : 'O cluster está vazio.'}</p></div>`;
   return s;
 }

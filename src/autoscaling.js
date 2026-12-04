@@ -3,16 +3,16 @@ const scaleSim = withNodes => (el, done) => {
   let traf = 150, auto = withNodes, ca = false, pods = [rid(), rid()], ready = new Set(pods), nodes = 1, idle = 0, wait = 0, up = false, stuck = false;
   const CAP = 4, MAX = 12;
   el.innerHTML = `<div class="row"><label class="tg"><input type="checkbox" data-a="sw"> ${withNodes ? 'Ligar o Cluster Autoscaler' : 'Ligar o HPA'}</label></div>
-    <label style="display:block;margin-top:12px">Movimento: <b class="tv"></b> pedidos por segundo<input type="range" min="50" max="1200" step="50" value="150" data-a="tr"></label><div class="v"></div>`;
+    <label>Movimento: <b class="tv"></b> pedidos por segundo<input type="range" min="50" max="1200" step="50" value="150" data-a="tr"></label><div class="v"></div>`;
   const v = el.querySelector('.v');
   const draw = () => {
     el.querySelector('.tv').textContent = traf;
     const run = pods.filter(p => ready.has(p)).length, served = Math.min(traf, run * 130), lost = traf - served, use = Math.min(100, Math.round(traf / (run * 130 || 1) * 100));
-    const chip = p => ready.has(p) ? pod('🍱', '', p) : pod('⏳', 'wait', p + 'w');
+    const chip = p => ready.has(p) ? pod(':i-container:', '', p) : pod(':i-hourglass:', 'wait', p + 'w');
     const inNodes = withNodes ? pods.slice(0, nodes * CAP) : pods, out = pods.slice(inNodes.length);
     paint(v, `<div class="grid3"><div class="box"><h3>Pods</h3><span class="num">${run}</span></div><div class="box ${use > 90 ? 'bad' : ''}"><h3>Uso de cada Pod</h3>${meter(use, use > 90)}${use}%</div><div class="box ${lost ? 'bad' : 'ok'}"><h3>Clientes sem resposta</h3><span class="num">${lost}</span></div></div>
-      <div class="grid3" style="margin-top:14px">${withNodes ? Array.from({ length: nodes }, (_, i) => `<div class="box"><h3>🏭 cozinha-${i + 1}</h3><div class="pods">${inNodes.slice(i * CAP, i * CAP + CAP).map(chip).join('')}</div></div>`).join('') : ''}</div>
-      ${withNodes ? (out.length ? `<div class="box bad" style="margin-top:14px"><h3>Pending: não cabem em nenhuma máquina</h3><div class="pods">${out.map(chip).join('')}</div></div>` : '') : `<div class="pods" style="margin-top:14px">${pods.map(chip).join('')}</div>`}
+      <div class="grid3">${withNodes ? Array.from({ length: nodes }, (_, i) => `<div class="box"><h3>:i-cooking-pot: cozinha-${i + 1}</h3><div class="pods">${inNodes.slice(i * CAP, i * CAP + CAP).map(chip).join('')}</div></div>`).join('') : ''}</div>
+      ${withNodes ? (out.length ? `<div class="box bad"><h3>Pending: não cabem em nenhuma máquina</h3><div class="pods">${out.map(chip).join('')}</div></div>` : '') : `<div class="pods">${pods.map(chip).join('')}</div>`}
       ${msg(lost ? (withNodes && out.length ? 'O HPA pediu mais Pods, mas falta máquina.' : 'Os Pods não estão dando conta.') : 'Todo mundo está sendo atendido.', lost ? 'bad' : 'ok')}`);
     return { lost, out: out.length };
   };
@@ -37,16 +37,16 @@ const scaleSim = withNodes => (el, done) => {
 };
 
 mod({
-  id: 'autoscaling', ico: '📈', t: 'Autoscaling', d: 'HPA, VPA e Cluster Autoscaler',
+  id: 'autoscaling', ico: ':i-trending-up:', t: 'Autoscaling', d: 'HPA, VPA e Cluster Autoscaler',
   steps: [
     {
       t: 'HPA: mais Pods',
       c: [
-        ['🧮', 'O que é CPU?', 'A parte do computador que faz as contas. Perto de 100%, ela não dá conta, e os pedidos formam fila.'],
-        ['💸', 'Por que não deixar 12 Pods sempre ligados?', 'Porque máquina ligada custa dinheiro. Na terça de manhã, 2 Pods bastam.'],
+        [':i-cpu:', 'O que é CPU?', 'A parte do computador que faz as contas. Perto de 100%, ela não dá conta, e os pedidos formam fila.'],
+        [':i-banknote:', 'Por que não deixar 12 Pods sempre ligados?', 'Porque máquina ligada custa dinheiro. Na terça de manhã, 2 Pods bastam.'],
       ],
       pq: 'O HPA olha o uso médio dos Pods. Se passa do alvo, ele aumenta as réplicas, e o trabalho se divide. Quando o uso cai, faz o contrário. Ele espera antes de reduzir porque o movimento pode voltar logo.',
-      fig: ['📈 Mais clientes', '→', '🔥 CPU sobe', '→', '🍱 Mais Pods', '→', '😌 CPU desce'],
+      fig: [':i-trending-up: Mais clientes', '→', ':i-flame: CPU sobe', '→', ':i-container: Mais Pods', '→', ':i-trending-down: CPU desce'],
       ia: ['como o HPA do Kubernetes decide quantos Pods criar, com a conta feita passo a passo', 'a CPU subindo, o HPA criando Pods e a CPU voltando ao normal'],
       txt: `<p>Sexta à noite, todo mundo quer pastel. O [[HPA]] mede o uso dos Pods e muda a <b>quantidade</b> deles.</p>`,
       m: 'Ligue o HPA, suba o movimento para 800 ou mais e espere todos serem atendidos. Depois, baixe para 300 ou menos.',
@@ -57,11 +57,11 @@ mod({
     {
       t: 'Cluster Autoscaler: mais máquinas',
       c: [
-        ['🧱', 'Por que um Pod não cabe?', 'Cada Pod reserva um pouco de CPU e memória. Quando as reservas enchem a máquina, o próximo fica esperando.'],
-        ['☁️', 'De onde vem a máquina nova?', 'Da nuvem: empresas como Amazon, Google e Microsoft alugam computadores que ligam em poucos minutos.'],
+        [':i-brick-wall:', 'Por que um Pod não cabe?', 'Cada Pod reserva um pouco de CPU e memória. Quando as reservas enchem a máquina, o próximo fica esperando.'],
+        [':i-cloud:', 'De onde vem a máquina nova?', 'Da nuvem: empresas como Amazon, Google e Microsoft alugam computadores que ligam em poucos minutos.'],
       ],
       pq: 'O HPA muda o número de Pods, mas não sabe criar máquinas. Os Pods sem lugar ficam <code>Pending</code>, e é esse sinal que o Cluster Autoscaler procura. Primeiro falta espaço, depois chega a máquina. Por isso há uma demora.',
-      fig: ['🍱 Mais Pods', '→', '⏳ Falta espaço', '→', '🏭 Máquina nova'],
+      fig: [':i-container: Mais Pods', '→', ':i-hourglass: Falta espaço', '→', ':i-cooking-pot: Máquina nova'],
       ia: ['como o Cluster Autoscaler funciona e como ele trabalha junto com o HPA', 'Pods em Pending por falta de espaço, uma máquina nova entrando no cluster e os Pods sendo colocados nela'],
       txt: `<p>Mais Pods precisam de mais espaço. Aqui cada máquina comporta 4 Pods e o HPA já está ligado. O [[Cluster Autoscaler]] adiciona máquinas quando há Pods sem lugar.</p>`,
       m: 'Suba o movimento até faltar máquina. Depois, ligue o Cluster Autoscaler.',
@@ -72,8 +72,8 @@ mod({
     {
       t: 'VPA: Pods do tamanho certo',
       c: [
-        ['📐', 'O que é reservar memória?', 'No YAML, você diz quanto o Pod precisa (<code>requests</code>) e o máximo que ele pode usar (<code>limits</code>). O primeiro ajuda a achar espaço. O segundo protege os vizinhos.'],
-        ['🤔', 'Por que não reservar bastante e pronto?', 'Porque a reserva ocupa lugar na máquina mesmo sem uso. Reservas grandes demais enchem as máquinas e aumentam a conta.'],
+        [':i-ruler:', 'O que é reservar memória?', 'No YAML, você diz quanto o Pod precisa (<code>requests</code>) e o máximo que ele pode usar (<code>limits</code>). O primeiro ajuda a achar espaço. O segundo protege os vizinhos.'],
+        [':i-circle-question-mark:', 'Por que não reservar bastante e pronto?', 'Porque a reserva ocupa lugar na máquina mesmo sem uso. Reservas grandes demais enchem as máquinas e aumentam a conta.'],
       ],
       pq: 'Quando o container passa do limite de memória, ele é encerrado para não prejudicar os outros. O VPA observa o consumo ao longo do tempo e aproxima a reserva do uso real.',
       ia: ['o que são requests e limits no Kubernetes, o que é OOMKilled e como o VPA ajuda', 'três Pods: um com memória de menos, um com memória de sobra e um do tamanho certo'],
@@ -81,11 +81,11 @@ mod({
       m: 'Sem o VPA, aumente a memória usada até o Pod cair. Depois, ligue o VPA.',
       w(el, done) {
         let use = 200, vpa = false, oom = false;
-        el.innerHTML = `<label class="tg"><input type="checkbox" data-a="sw"> Ligar o VPA</label><label style="display:block;margin-top:12px">Memória que o app usa: <b class="tv"></b> MB<input type="range" min="50" max="900" step="50" value="200" data-a="u"></label><div class="v"></div>`;
+        el.innerHTML = `<label class="tg"><input type="checkbox" data-a="sw"> Ligar o VPA</label><label>Memória que o app usa: <b class="tv"></b> MB<input type="range" min="50" max="900" step="50" value="200" data-a="u"></label><div class="v"></div>`;
         const draw = () => {
           const res = vpa ? Math.round(use * 1.2) : 400, bad = use > res, waste = !bad && use < res * .5;
           el.querySelector('.tv').textContent = use;
-          paint(el.querySelector('.v'), `<div class="box ${bad ? 'bad' : 'ok'}" style="width:${25 + res / 1080 * 75}%;transition:width .4s"><h3>${bad ? '💥 OOMKilled' : '🍱 loja'}</h3>${meter(use / res * 100, bad)}<span class="small">limite de ${res} MB</span></div>${msg(bad ? 'O app passou do limite e o container foi morto por falta de memória (OOMKilled).' : waste ? 'Funciona, mas mais da metade da memória está parada.' : 'Tamanho adequado.', bad ? 'bad' : waste ? '' : 'ok')}`);
+          paint(el.querySelector('.v'), `<div class="box ${bad ? 'bad' : 'ok'}" style="width:${25 + res / 1080 * 75}%"><h3>${bad ? ':i-bomb: OOMKilled' : ':i-container: loja'}</h3>${meter(use / res * 100, bad)}<span class="small">limite de ${res} MB</span></div>${msg(bad ? 'O app passou do limite e o container foi morto por falta de memória (OOMKilled).' : waste ? 'Funciona, mas mais da metade da memória está parada.' : 'Tamanho adequado.', bad ? 'bad' : waste ? '' : 'ok')}`);
           if (bad) oom = true;
           if (oom && vpa) done();
         };
