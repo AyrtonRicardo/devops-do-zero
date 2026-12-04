@@ -18,6 +18,7 @@ Pronto! Depois de baixado, funciona até sem internet.
 - Siga os módulos **na ordem**. Cada um usa o que você viu no anterior.
 - Cada lição tem uma missão 🎯. Quando ela ficar verde ✅, você terminou.
 - Palavra com pontinhos embaixo? Clique nela para ver o que significa.
+- Travou? No fim de cada lição, abra **🤖 Não entendeu? Peça ajuda a uma IA**. Ali tem um texto pronto para copiar e colar no ChatGPT, Claude ou Gemini.
 - Faça um módulo por dia, sem pressa. O curso todo leva de 6 a 9 horas.
 - Seu progresso fica salvo no navegador. Use sempre o **mesmo navegador** e deixe o arquivo na **mesma pasta**.
 
@@ -36,6 +37,8 @@ Pronto! Depois de baixado, funciona até sem internet.
 
 - **Abriu um monte de texto em vez do curso:** clique no arquivo com o botão direito, depois em **Abrir com**, e escolha o navegador.
 - **Meu progresso sumiu:** confira se é o mesmo navegador e se o arquivo não mudou de pasta. Janela anônima não salva o progresso.
+
+- **Saiu uma versão nova do curso:** baixe o `index.html` de novo e coloque no lugar do antigo, com o mesmo nome.
 
 ## Para quem quiser editar o curso
 

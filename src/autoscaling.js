@@ -41,6 +41,13 @@ mod({
   steps: [
     {
       t: 'HPA: mais Pods',
+      c: [
+        ['🧮', 'O que é CPU?', 'A parte do computador que faz as contas. Perto de 100%, ela não dá conta, e os pedidos formam fila.'],
+        ['💸', 'Por que não deixar 12 Pods sempre ligados?', 'Porque máquina ligada custa dinheiro. Na terça de manhã, 2 Pods bastam.'],
+      ],
+      pq: 'O HPA olha o uso médio dos Pods. Se passa do alvo, ele aumenta as réplicas, e o trabalho se divide. Quando o uso cai, faz o contrário. Ele espera antes de reduzir porque o movimento pode voltar logo.',
+      fig: ['📈 Mais clientes', '→', '🔥 CPU sobe', '→', '🍱 Mais Pods', '→', '😌 CPU desce'],
+      ia: ['como o HPA do Kubernetes decide quantos Pods criar, com a conta feita passo a passo', 'a CPU subindo, o HPA criando Pods e a CPU voltando ao normal'],
       txt: `<p>Sexta à noite, todo mundo quer pastel. O [[HPA]] mede o uso dos Pods e muda a <b>quantidade</b> deles.</p>`,
       m: 'Ligue o HPA, suba o movimento para 800 ou mais e espere todos serem atendidos. Depois, baixe para 300 ou menos.',
       w: scaleSim(false),
@@ -49,6 +56,13 @@ mod({
     },
     {
       t: 'Cluster Autoscaler: mais máquinas',
+      c: [
+        ['🧱', 'Por que um Pod não cabe?', 'Cada Pod reserva um pouco de CPU e memória. Quando as reservas enchem a máquina, o próximo fica esperando.'],
+        ['☁️', 'De onde vem a máquina nova?', 'Da nuvem: empresas como Amazon, Google e Microsoft alugam computadores que ligam em poucos minutos.'],
+      ],
+      pq: 'O HPA muda o número de Pods, mas não sabe criar máquinas. Os Pods sem lugar ficam <code>Pending</code>, e é esse sinal que o Cluster Autoscaler procura. Primeiro falta espaço, depois chega a máquina. Por isso há uma demora.',
+      fig: ['🍱 Mais Pods', '→', '⏳ Falta espaço', '→', '🏭 Máquina nova'],
+      ia: ['como o Cluster Autoscaler funciona e como ele trabalha junto com o HPA', 'Pods em Pending por falta de espaço, uma máquina nova entrando no cluster e os Pods sendo colocados nela'],
       txt: `<p>Mais Pods precisam de mais espaço. Aqui cada máquina comporta 4 Pods e o HPA já está ligado. O [[Cluster Autoscaler]] adiciona máquinas quando há Pods sem lugar.</p>`,
       m: 'Suba o movimento até faltar máquina. Depois, ligue o Cluster Autoscaler.',
       w: scaleSim(true),
@@ -57,6 +71,12 @@ mod({
     },
     {
       t: 'VPA: Pods do tamanho certo',
+      c: [
+        ['📐', 'O que é reservar memória?', 'No YAML, você diz quanto o Pod precisa (<code>requests</code>) e o máximo que ele pode usar (<code>limits</code>). O primeiro ajuda a achar espaço. O segundo protege os vizinhos.'],
+        ['🤔', 'Por que não reservar bastante e pronto?', 'Porque a reserva ocupa lugar na máquina mesmo sem uso. Reservas grandes demais enchem as máquinas e aumentam a conta.'],
+      ],
+      pq: 'Quando o container passa do limite de memória, ele é encerrado para não prejudicar os outros. O VPA observa o consumo ao longo do tempo e aproxima a reserva do uso real.',
+      ia: ['o que são requests e limits no Kubernetes, o que é OOMKilled e como o VPA ajuda', 'três Pods: um com memória de menos, um com memória de sobra e um do tamanho certo'],
       txt: `<p>Cada Pod reserva um pedaço de memória. Reservou pouco, o container é morto. Reservou demais, você paga por memória parada. O [[VPA]] ajusta o <b>tamanho</b> do Pod.</p>`,
       m: 'Sem o VPA, aumente a memória usada até o Pod cair. Depois, ligue o VPA.',
       w(el, done) {
@@ -76,7 +96,9 @@ mod({
       ana: 'O cozinheiro está apertado? Dê a ele <b>uma bancada maior</b>.',
     },
     {
-      t: 'Qual deles resolve?', txt: '', m: 'Escolha o autoscaler certo para cada situação.',
+      t: 'Qual deles resolve?',
+      ia: ['como escolher entre HPA, VPA e Cluster Autoscaler, com um exemplo do dia a dia para cada um', 'uma árvore de decisão que começa em "meu app está lento" e termina em um dos três'],
+      txt: '', m: 'Escolha o autoscaler certo para cada situação.',
       w: match([
         ['O movimento dobrou e os Pods estão com a CPU alta', 'HPA', 'mais Pods dividem o trabalho.'],
         ['Há Pods Pending porque as máquinas estão cheias', 'Cluster Autoscaler', 'é preciso mais máquinas.'],
@@ -87,6 +109,7 @@ mod({
     },
     {
       t: 'O que ficou?',
+      ia: ['uma revisão de HPA, VPA e Cluster Autoscaler, incluindo a conta que o HPA faz', 'os três lado a lado: mais Pods, Pods maiores e mais máquinas'],
       txt: `<p>A conta do HPA é simples:</p><pre>Total de Pods = Pods atuais × (uso atual ÷ uso desejado)</pre><p>Se der número quebrado, arredonde para cima.</p>`,
       m: 'Acerte as 3 perguntas.',
       w: quiz([

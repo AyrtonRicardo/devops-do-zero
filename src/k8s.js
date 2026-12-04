@@ -3,6 +3,13 @@ mod({
   steps: [
     {
       t: 'O plantão da madrugada',
+      c: [
+        ['💥', 'Por que um container cai?', 'Um erro no código, falta de memória ou um problema na máquina. Em sistemas grandes, é normal algo falhar. O importante é se recuperar rápido.'],
+        ['☸️', 'O Docker não bastava?', 'O Docker cuida bem de <b>uma</b> máquina. O Kubernetes cuida de containers espalhados por <b>várias</b> e decide o que fazer quando algo falha.'],
+      ],
+      pq: 'O Kubernetes repete o mesmo ciclo sem parar: olha o que existe, compara com o que foi pedido e corrige. Você não manda "religue o container 3". Você diz "quero 5 no ar", e ele descobre o que falta fazer.',
+      fig: ['👀 Olhar', '→', '⚖️ Comparar', '→', '🔧 Corrigir', '→', '🔁 Repetir'],
+      ia: ['por que o Kubernetes existe, se já temos o Docker, e o que é "estado desejado"', 'o ciclo de olhar, comparar e corrigir do Kubernetes quando um container cai'],
       txt: `<p>A PastelApp cresceu e agora tem 5 containers. Às vezes um deles trava. Hoje o plantão é seu: quando um cair, clique nele para religar.</p>`,
       m: 'Faça o plantão por 12 segundos. Depois, entregue o trabalho ao Kubernetes.',
       w(el, done) {
@@ -31,6 +38,12 @@ mod({
     },
     {
       t: 'Pod e Deployment',
+      c: [
+        ['🎁', 'Por que um Pod, e não só o container?', 'O Pod é a embalagem que o Kubernetes sabe carregar. Ela dá ao container um endereço na rede e, quando preciso, junta containers que só funcionam lado a lado.'],
+        ['👯', 'Por que ter cópias iguais?', 'Se uma cair, as outras seguem atendendo. E várias cópias atendem mais clientes ao mesmo tempo.'],
+      ],
+      pq: 'Você apagou um Pod, mas o pedido continuava o mesmo: "quero 3". Como só existiam 2, o Kubernetes criou mais um. É por isso que apagar um Pod não desliga o app. Para desligar, mude o pedido para 0 réplicas.',
+      ia: ['a diferença entre container, Pod, réplica e Deployment, e por que um Pod apagado é substituído', 'um Deployment com 3 Pods, um deles morrendo e outro nascendo no lugar'],
       txt: `<p>No Kubernetes, o container vai dentro de um [[Pod]]. E você quase nunca cria Pods na mão: cria um [[Deployment]] e diz quantas cópias quer. Cada cópia se chama [[réplica]].</p>`,
       m: 'Clique em um Pod para apagá-lo. Depois, peça 5 réplicas.',
       w(el, done) {
@@ -51,6 +64,13 @@ mod({
     },
     {
       t: 'Service: o endereço que não muda',
+      c: [
+        ['🏠', 'O que é um IP?', 'O endereço de uma máquina na rede, como <code>10.0.1.15</code>. É para lá que os dados são enviados, igual ao endereço em um envelope.'],
+        ['🔄', 'Por que o IP do Pod muda?', 'Porque o Pod não é consertado, é substituído. O novo é outro Pod e recebe outro endereço.'],
+      ],
+      pq: 'O Service é um endereço fixo com uma lista atrás: os IPs dos Pods que têm a etiqueta certa. Quando um Pod morre, sai da lista. Quando nasce outro, entra. O cliente só conhece o endereço fixo e não percebe a troca.',
+      fig: ['🙋 Cliente', '→', '🛎️ Service (fixo)', '→', '🍱 Pods (mudam)'],
+      ia: ['o que é um Service no Kubernetes e por que não devo usar o IP de um Pod', 'um cliente chegando aos Pods por um Service, antes e depois de os Pods serem trocados'],
       txt: `<p>Cada Pod ganha um [[IP]], que é o endereço dele na rede. Quando o Pod é trocado, o IP muda. Quem anotou o antigo fica batendo em porta vazia.</p><p>O [[Service]] resolve: um endereço fixo que encaminha para os Pods que existem agora.</p>`,
       m: 'Troque os Pods e tente fazer pedido dos dois jeitos.',
       w(el, done) {
@@ -71,6 +91,13 @@ mod({
     },
     {
       t: 'Seu primeiro YAML',
+      c: [
+        ['📄', 'Por que escrever um arquivo?', 'Um arquivo pode ser guardado, revisado por um colega e usado de novo. Se o cluster sumir, você recria o app a partir dele.'],
+        ['↔️', 'Por que os espaços importam?', 'No YAML, o recuo mostra o que está dentro do quê, como uma lista com subitens. Um espaço a mais pode mudar o sentido ou dar erro.'],
+        ['🏷️', 'Por que a etiqueta aparece duas vezes?', 'Em <code>template</code>, ela é colada nos Pods. Em <code>selector</code>, ela diz ao Deployment quais Pods são dele.'],
+      ],
+      pq: 'Cada linha respondeu a uma pergunta: que tipo de coisa (<code>kind</code>), com que nome (<code>name</code>), quantas (<code>replicas</code>) e feita de quê (<code>image</code>). Você não disse em qual máquina rodar nem em que ordem ligar. Isso o Kubernetes resolve.',
+      ia: ['como ler, linha por linha, um arquivo YAML de Deployment do Kubernetes com 3 réplicas', 'um YAML de Deployment com uma seta saindo de cada parte e apontando para o que ela cria no cluster'],
       txt: `<p>Para pedir algo ao Kubernetes, você escreve um arquivo [[YAML]]. Ele descreve <b>o resultado</b> que você quer, e o Kubernetes decide como chegar lá.</p>`,
       m: 'Peça 3 cópias da imagem pastelapp:1.0.',
       w: yaml(`apiVersion: apps/v1
@@ -99,6 +126,12 @@ spec:
     },
     {
       t: 'Conversando com o cluster',
+      c: [
+        ['🗣️', 'Como se lê um comando?', 'Muitos seguem a ordem <b>verbo, coisa, nome</b>. <code>kubectl delete pod loja-x7</code> quer dizer "apague o Pod loja-x7".'],
+        ['🖥️', 'O que é um node?', 'Uma máquina do cluster. Não confunda com o Node.js, que roda o código da Bia. O nome é parecido, mas um não tem relação com o outro.'],
+      ],
+      pq: 'O <code>apply</code> não liga containers. Ele entrega o arquivo ao cluster, que anota o pedido e trabalha para cumprir. Por isso o comando termina logo, e no cluster de verdade os Pods ainda levam alguns segundos para ficar prontos.',
+      ia: ['os comandos kubectl get, apply, delete e scale, e o que acontece no cluster depois de cada um', 'o kubectl enviando um pedido ao cluster e os Pods aparecendo em duas máquinas'],
       txt: `<p>O [[kubectl]] é o programa que leva seus pedidos ao [[cluster]], que é o conjunto de máquinas do Kubernetes.</p>`,
       m: 'Complete a lista de tarefas.',
       w: term(() => {
@@ -115,7 +148,9 @@ spec:
       after: 'Você apagou um Pod e o Deployment colocou outro no lugar. É o plantão automático em ação.',
     },
     {
-      t: 'O que ficou?', txt: '', m: 'Acerte as 3 perguntas.',
+      t: 'O que ficou?',
+      ia: ['uma revisão de Kubernetes básico: Pod, Deployment, réplica, Service, label e YAML', 'um mapa mental que ligue essas seis ideias, com uma frase curta em cada ligação'],
+      txt: '', m: 'Acerte as 3 perguntas.',
       w: quiz([
         { q: 'Você pediu 4 réplicas e um Pod morreu. O que acontece?', o: ['O Kubernetes cria um Pod novo para voltar a 4', 'Ficam 3 até alguém perceber', 'O Deployment inteiro é reiniciado'], h: 'Ele compara o que você pediu com o que existe.', e: 'O novo Pod tem outro nome e outro IP.' },
         { q: 'Por que não anotar o IP de um Pod?', o: ['Porque ele muda quando o Pod é trocado', 'Porque é secreto', 'Porque Pods não têm IP'], h: 'Lembre do papel com o IP antigo.', e: 'Por isso usamos um Service.' },

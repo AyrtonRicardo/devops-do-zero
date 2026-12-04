@@ -182,3 +182,14 @@ summary { font-weight: 650; cursor: pointer; }
 .road.no::after { content: "✋"; position: absolute; left: calc(45% + 22px); top: -4px; }
 @keyframes go { from { left: 0; background: var(--muted); } }
 @keyframes half { from { left: 0; background: var(--muted); } }
+
+/* explicacoes e ajuda */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px 28px; margin: 22px 0; }
+.cards > div { border-top: 4px solid var(--yellow); padding-top: 10px; }
+.cards h2, .after h2 { font-size: 1.05rem; }
+.cards p { margin: 6px 0 0; }
+.after h2 { margin: 16px 0 6px; }
+.fig { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+.fig span { background: var(--card); border: 2px solid var(--ok); border-radius: 10px; padding: 6px 10px; font-weight: 600; font-size: .92rem; }
+.ia { margin-top: 20px; }
+.ia textarea { display: block; width: 100%; margin: 6px 0 12px; padding: 12px; font: .9rem/1.5 var(--mono); color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 10px; resize: vertical; }

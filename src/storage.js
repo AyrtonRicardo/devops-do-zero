@@ -3,6 +3,12 @@ mod({
   steps: [
     {
       t: 'DaemonSet: um em cada máquina',
+      c: [
+        ['📋', 'Para que coletar logs?', 'Cada máquina guarda os próprios logs. Juntando tudo em um lugar, você investiga um erro sem entrar em dezenas de máquinas.'],
+        ['🤔', 'Não bastava um Deployment com 5 réplicas?', 'Não. Dois Pods poderiam cair na mesma máquina, e outra ficaria sem nenhum. E uma máquina nova chegaria sem coletor.'],
+      ],
+      pq: 'O Deployment segue um <b>número</b>. O DaemonSet segue a <b>lista de máquinas</b>: entrou uma, ele cria um Pod nela; saiu uma, o Pod dela sai junto.',
+      ia: ['a diferença entre DaemonSet e Deployment e quando usar cada um', 'três nodes com os Pods de um DaemonSet e de um Deployment, e o que muda quando entra um quarto node'],
       txt: `<p>O Seu Nilo, dono da PastelApp, quer um coletor de [[log|logs]] em <b>toda</b> máquina. Com um Deployment, você diz <b>quantos</b>. Com um [[DaemonSet]], você diz <b>em todas</b>.</p>`,
       m: 'Aumente o cluster até 5 máquinas e observe os Pods amarelos.',
       w(el, done) {
@@ -18,6 +24,13 @@ mod({
     },
     {
       t: 'Pedindo um disco',
+      c: [
+        ['💽', 'Por que não usar o disco da própria máquina?', 'Porque o Pod novo pode nascer em outra máquina, e os dados ficariam para trás. Um disco separado pode acompanhar o Pod.'],
+        ['🧾', 'Por que pedir, em vez de criar o disco?', 'Assim, quem faz o app não precisa saber de onde vem o disco. Basta dizer o tamanho e o tipo.'],
+      ],
+      pq: 'O disco não pertence ao Pod, pertence ao pedido (PVC). Apagou o Pod, o PVC continua lá, e o Pod novo usa o mesmo. Cuidado: apagar o <b>PVC</b> costuma apagar o disco e os dados.',
+      fig: ['🗄️ Pod', '→', '📝 PVC', '→', '💽 PV'],
+      ia: ['a relação entre StorageClass, PVC e PV no Kubernetes e por que os dados sobrevivem à troca do Pod', 'um Pod ligado a um PVC, o PVC ligado a um PV, e o Pod sendo trocado sem perder os dados'],
       txt: `<p>Lembra do volume do Docker? No Kubernetes, o pedido de disco é um [[PVC]]. Ele aponta para uma [[StorageClass]], que é o <b>tipo</b> de disco. O disco de verdade que chega é o [[PV]].</p>`,
       m: 'Crie um disco, anote um pedido e troque o Pod. O pedido precisa sobreviver.',
       w(el, done) {
@@ -45,6 +58,12 @@ mod({
     },
     {
       t: 'Incidente: o disco não chega',
+      c: [
+        ['🏭', 'O que é PROVISIONER?', 'O programa que sabe criar o disco de verdade. Neste exemplo, ele cria discos na nuvem da Amazon, a AWS.'],
+        ['📏', 'O que é 10Gi?', 'Um tamanho: pouco mais de 10 GB.'],
+      ],
+      pq: 'O Kubernetes não escolhe um tipo parecido. Como <code>super-rapido</code> não está na lista, nenhum programa assumiu a criação do disco, e o pedido ficou esperando. Ele espera em vez de desistir porque essa StorageClass ainda poderia ser criada depois.',
+      ia: ['por que um PVC fica em Pending no Kubernetes e como investigar, passo a passo', 'uma árvore de decisão para descobrir por que um PVC está Pending'],
       txt: `<p>O PVC do banco está <code>Pending</code> há uma hora. Você lista os tipos de disco do cluster:</p><pre>$ kubectl get storageclass
 NAME         PROVISIONER
 rapido       ebs.csi.aws.com
@@ -69,7 +88,9 @@ banco-dados   Bound    10Gi       rapido</pre>` + msg('Bound: o pedido foi atend
       after: 'PVC parado em <code>Pending</code>? Comece conferindo se a StorageClass existe. <code>kubectl describe pvc</code> mostra o motivo.',
     },
     {
-      t: 'O que ficou?', txt: '', m: 'Acerte as 3 perguntas.',
+      t: 'O que ficou?',
+      ia: ['uma revisão de DaemonSet, StorageClass, PVC e PV no Kubernetes', 'um restaurante em que o cardápio é a StorageClass, o pedido é o PVC e o prato é o PV'],
+      txt: '', m: 'Acerte as 3 perguntas.',
       w: quiz([
         { q: 'Você precisa de um agente de monitoramento em todos os nodes. O que usar?', o: ['DaemonSet', 'Deployment com muitas réplicas', 'StorageClass'], h: 'Qual é o "extintor"?', e: 'Entrou um node novo, o Pod aparece nele sozinho.' },
         { q: 'Qual é o papel da StorageClass?', o: ['Descrever um tipo de disco e como criá-lo', 'Guardar os dados do banco', 'Escolher o node do Pod'], h: 'É o cardápio, não o prato.', e: 'Quem guarda os dados é o PV.' },

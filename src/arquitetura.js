@@ -17,6 +17,12 @@ mod({
   steps: [
     {
       t: 'Conheça a equipe',
+      c: [
+        ['🏢', 'Por que separar quem decide de quem trabalha?', 'Se uma cozinha pegar fogo, a gerência continua de pé e passa o serviço para as outras. E um app pesado não atrapalha quem toma as decisões.'],
+        ['🧩', 'Por que tantas peças?', 'Cada uma faz um tipo de trabalho. Quando algo dá errado, o sintoma ajuda a achar a peça certa.'],
+      ],
+      pq: 'Um cluster precisa responder a quatro perguntas. Quem recebe os pedidos? O API Server. Onde eles ficam anotados? No etcd. Quem percebe o que falta? O Controller Manager. Em qual máquina rodar? O Scheduler decide. Depois, alguém precisa executar em cada máquina: kubelet, runtime e kube-proxy.',
+      ia: ['a arquitetura do Kubernetes: API Server, etcd, Scheduler, Controller Manager, kubelet, kube-proxy e container runtime', 'o control plane e dois worker nodes, com cada peça no lugar certo e uma frase dizendo o que ela faz'],
       txt: `<p>Um cluster tem dois tipos de máquina. O [[control plane]] decide. Os [[worker node|worker nodes]] trabalham: é neles que o seu app roda.</p>`,
       m: 'Clique nas 7 peças para conhecer cada uma.',
       w(el, done) {
@@ -29,6 +35,12 @@ mod({
     },
     {
       t: 'A viagem de um pedido',
+      c: [
+        ['📮', 'O que o apply envia?', 'O conteúdo do seu YAML, pela rede, até o API Server. O kubectl é só o mensageiro.'],
+        ['⏳', 'O que são Pending e Running?', 'São fases do Pod. <b>Pending</b>: foi anotado, mas ainda não está rodando. <b>Running</b>: está rodando.'],
+      ],
+      pq: 'As peças não dão ordens umas às outras. Cada uma observa o API Server e age quando aparece algo do interesse dela. Assim, se o Scheduler cair por um minuto, o pedido não se perde: ao voltar, ele vê os Pods sem máquina e continua.',
+      ia: ['tudo que acontece no Kubernetes entre digitar kubectl apply e o Pod ficar Running', 'uma linha do tempo numerada com kubectl, API Server, etcd, Controller Manager, Scheduler, kubelet e runtime'],
       txt: `<p>Você digita <code>kubectl apply -f deployment.yaml</code>. O que acontece até o Pod ligar?</p>`,
       m: 'Acompanhe o pedido até o fim.',
       w(el, done) {
@@ -50,6 +62,11 @@ mod({
     },
     {
       t: 'Laboratório do caos',
+      c: [
+        ['🧪', 'Por que quebrar de propósito?', 'No trabalho, você vê o sintoma antes da causa. Aqui você treina ligar um ao outro, sem prejuízo.'],
+      ],
+      pq: 'O site ficou no ar porque o cliente fala com os Pods, e não com o API Server. O Pod novo parou porque, sem o Scheduler, ninguém anota em qual máquina ele deve rodar, e nenhum kubelet o assume. E o container travado não voltou porque quem vigia os containers de cada máquina é o kubelet.',
+      ia: ['o que para de funcionar no Kubernetes quando cai cada peça: API Server, etcd, Scheduler, Controller Manager, kubelet e kube-proxy', 'uma tabela com a peça que caiu, o que continua funcionando, o que para e por quê, e um diagrama do caso do Scheduler'],
       txt: `<p>O melhor jeito de entender uma peça é desligá-la. Clique em uma peça para desligar ou religar, e depois teste uma ação.</p>`,
       m: 'Faça as 3 descobertas.',
       w(el, done) {
@@ -89,7 +106,9 @@ mod({
       after: 'Se o control plane cai, <b>o que já roda continua rodando</b>. O que para são as mudanças: criar, mover e substituir Pods.',
     },
     {
-      t: 'Quem faz o quê?', txt: '', m: 'Ligue cada tarefa à peça responsável.',
+      t: 'Quem faz o quê?',
+      ia: ['a função de cada peça do Kubernetes e como não confundir Scheduler, Controller Manager e kubelet', 'uma pastelaria em que cada funcionário representa uma peça do Kubernetes'],
+      txt: '', m: 'Ligue cada tarefa à peça responsável.',
       w: match([
         ['Guarda o estado do cluster', 'etcd', 'é o caderno oficial.'],
         ['Escolhe o node de um Pod novo', 'Scheduler', 'escolhe, mas não liga.'],
@@ -101,7 +120,9 @@ mod({
       after: 'Se você consegue explicar essas seis peças com suas palavras, já responde bem a boa parte das perguntas de arquitetura.',
     },
     {
-      t: 'O que ficou?', txt: '', m: 'Acerte as 3 perguntas.',
+      t: 'O que ficou?',
+      ia: ['uma revisão da arquitetura do Kubernetes, com control plane, worker nodes e etcd', 'o cluster completo, com setas mostrando que as peças conversam por meio do API Server'],
+      txt: '', m: 'Acerte as 3 perguntas.',
       w: quiz([
         { q: 'O API Server caiu. O que acontece com o site, que já estava no ar?', o: ['Continua atendendo', 'Cai na mesma hora', 'Volta para a versão anterior'], h: 'Você testou isso no laboratório do caos.', e: 'Só não dá para fazer mudanças no cluster até ele voltar.' },
         { q: 'Qual peça conversa diretamente com o etcd?', o: ['API Server', 'kubelet', 'Scheduler'], h: 'Só uma peça tem acesso ao caderno.', e: 'As outras leem e escrevem por meio do API Server.' },

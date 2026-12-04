@@ -3,6 +3,12 @@ mod({
   steps: [
     {
       t: 'Três jeitos de trocar a versão',
+      c: [
+        ['🛑', 'Por que não desligar e ligar de novo?', 'Porque, nesse intervalo, o cliente vê um erro. Um minuto na sexta à noite são muitos pastéis perdidos.'],
+        ['👥', 'Por que manter duas versões juntas?', 'Para sempre haver alguém atendendo. Só que as duas precisam funcionar com o mesmo banco de dados, e isso exige cuidado.'],
+      ],
+      pq: 'As três estratégias respondem à mesma pergunta: <b>quem recebe a versão nova, e quando?</b> No rolling, os clientes mudam aos poucos, junto com os Pods. No blue-green, todos de uma vez. No canary, um grupo pequeno vai na frente.',
+      ia: ['as estratégias de deploy rolling update, blue-green e canary, com vantagens e desvantagens', 'uma linha do tempo para cada estratégia, mostrando os Pods da versão 1 e da versão 2 em cada momento'],
       txt: `<p>A versão 2 está pronta. Fazer o [[deploy]] desligando tudo e ligando de novo deixaria a loja fora do ar. Existem jeitos melhores.</p>`,
       m: 'Veja as três estratégias até o fim.',
       w(el, done) {
@@ -24,6 +30,13 @@ mod({
     },
     {
       t: 'E se a versão nova tiver um bug?',
+      c: [
+        ['🐛', 'O que é um bug?', 'Um defeito no programa. Os testes pegam muitos, mas alguns só aparecem com clientes de verdade.'],
+        ['🩺', 'O que é monitoramento?', 'Programas que medem o app o tempo todo: quantos erros, quanta demora. São eles que avisam que algo vai mal.'],
+      ],
+      pq: 'O estrago depende de quantos clientes estão na versão ruim e por quanto tempo. No blue-green, eram todos. No canary, só 10%, durante o mesmo tempo. No rolling, o número cresceu a cada passo e diminuiu aos poucos na volta.',
+      fig: ['👥 Clientes na versão 2', '×', '⏱️ Tempo', '=', '💥 Estrago'],
+      ia: ['por que um bug atinge quantidades diferentes de clientes em rolling update, blue-green e canary', 'um gráfico simples para cada estratégia, com o tempo na horizontal e os clientes afetados na vertical'],
       txt: `<p>São 100 clientes a cada instante. O monitoramento demora um pouco para notar o erro, e então é feito o [[rollback]].</p>`,
       m: 'Lance uma versão boa. Depois, lance uma com bug e compare.',
       w(el, done) {
@@ -49,6 +62,12 @@ mod({
     },
     {
       t: 'Incidente: a versão que não sobe',
+      c: [
+        ['🔍', 'Por onde começo a investigar?', '<code>get pods</code> mostra <b>qual</b> Pod está mal. <code>describe pod</code> mostra <b>por quê</b>, na parte Events (acontecimentos).'],
+        ['⏪', 'Por que voltar antes de consertar?', 'Porque assim o risco acaba primeiro, e você procura a causa com calma.'],
+      ],
+      pq: 'A imagem 3.0 nunca foi enviada ao registry. Lembra do <code>docker push</code>? O node tentou baixar algo que não existe e ficou repetindo a tentativa. Como o Pod novo nunca ficou pronto, o Kubernetes manteve os antigos atendendo.',
+      ia: ['o que é ImagePullBackOff no Kubernetes, quais são as causas comuns e como investigar e voltar a versão', 'uma árvore de decisão para investigar um Pod que não sobe, com o comando kubectl de cada passo'],
       txt: `<p>A versão 2.0 vai para o ar. Logo depois, a Bia pede a 3.0, mas esqueceu de um detalhe. Descubra qual e conserte.</p>`,
       m: 'Complete a lista de tarefas.',
       w: term(() => {
@@ -65,7 +84,9 @@ mod({
       after: '<code>ImagePullBackOff</code> quer dizer que a imagem não pôde ser baixada. E a loja não caiu: no rolling update, os Pods antigos continuam atendendo enquanto os novos não ficam prontos.',
     },
     {
-      t: 'Qual estratégia usar?', txt: '', m: 'Escolha a estratégia para cada situação.',
+      t: 'Qual estratégia usar?',
+      ia: ['como escolher entre rolling update, blue-green e canary e como justificar a escolha em uma entrevista', 'uma árvore de decisão que termina em uma das três estratégias'],
+      txt: '', m: 'Escolha a estratégia para cada situação.',
       w: match([
         ['Quero testar a novidade com 5% dos clientes primeiro', 'Canary', 'pouca gente vê primeiro.'],
         ['Quero o padrão do Kubernetes, sem ferramenta extra', 'Rolling update', 'já vem no Deployment.'],
@@ -75,7 +96,9 @@ mod({
       after: 'Em entrevista, diga a estratégia <b>e o motivo</b>. O motivo vale mais.',
     },
     {
-      t: 'O que ficou?', txt: '', m: 'Acerte as 3 perguntas.',
+      t: 'O que ficou?',
+      ia: ['uma revisão de estratégias de deploy, rollback e monitoramento', 'as três estratégias lado a lado, com custo, risco e velocidade para voltar atrás'],
+      txt: '', m: 'Acerte as 3 perguntas.',
       w: quiz([
         { q: 'Qual é a desvantagem do blue-green?', o: ['Precisa do dobro de recursos durante a troca', 'A loja sempre sai do ar', 'Não permite voltar atrás'], h: 'Havia dois ambientes completos.', e: 'Em troca, o rollback é muito rápido.' },
         { q: 'O que é indispensável para um canary funcionar bem?', o: ['Monitorar a versão nova', 'Desligar a versão antiga antes', 'Ter só um Pod'], h: 'De que adianta o canário se ninguém olha para ele?', e: 'São as medidas que dizem se dá para avançar.' },

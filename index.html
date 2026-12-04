@@ -191,6 +191,17 @@ summary { font-weight: 650; cursor: pointer; }
 .road.no::after { content: "✋"; position: absolute; left: calc(45% + 22px); top: -4px; }
 @keyframes go { from { left: 0; background: var(--muted); } }
 @keyframes half { from { left: 0; background: var(--muted); } }
+
+/* explicacoes e ajuda */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px 28px; margin: 22px 0; }
+.cards > div { border-top: 4px solid var(--yellow); padding-top: 10px; }
+.cards h2, .after h2 { font-size: 1.05rem; }
+.cards p { margin: 6px 0 0; }
+.after h2 { margin: 16px 0 6px; }
+.fig { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+.fig span { background: var(--card); border: 2px solid var(--ok); border-radius: 10px; padding: 6px 10px; font-weight: 600; font-size: .92rem; }
+.ia { margin-top: 20px; }
+.ia textarea { display: block; width: 100%; margin: 6px 0 12px; padding: 12px; font: .9rem/1.5 var(--mono); color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 10px; resize: vertical; }
 </style>
 </head>
 <body>
@@ -346,7 +357,15 @@ const G = {
   'Dockerfile': 'Arquivo de texto com a receita para montar uma imagem.',
   'camada': 'Cada pedaço da imagem, criado por uma linha do Dockerfile. O Docker reaproveita as que não mudaram.',
   'máquina virtual': 'Um computador completo simulado dentro de outro, com sistema operacional próprio. Também chamada de VM.',
-  'porta': 'Um número que identifica uma "entrada" no computador. Cada programa atende em uma porta.',
+  'porta': 'Um número que identifica um programa dentro do computador. Se o IP é o endereço do prédio, a porta é o número do apartamento.',
+  'Node.js': 'Programa que faz funcionar códigos escritos em JavaScript. Não tem relação com os nodes do Kubernetes.',
+  'dependência': 'Código ou programa pronto de que o seu app precisa para funcionar.',
+  'banco de dados': 'Programa que guarda as informações do app de forma organizada.',
+  'API': 'Parte de um sistema que recebe pedidos de outros programas e responde.',
+  'CPU': 'A parte do computador que faz as contas.',
+  'memória': 'O espaço que os programas abertos ocupam.',
+  'localhost': 'Quer dizer "este computador".',
+  'cache': 'Um resultado guardado para não refazer o mesmo trabalho.',
   'volume': 'Espaço para guardar dados fora do container, que continua existindo quando ele é apagado.',
   'registry': 'Depósito online de imagens, como o Docker Hub.',
   'terminal': 'Janela onde você controla o computador digitando comandos.',
@@ -515,13 +534,20 @@ mod({
   steps: [
     {
       t: '"Mas na minha máquina funciona!"',
+      c: [
+        ['🖥️', 'O que é um servidor?', 'Um computador como o seu, só que fica ligado o tempo todo esperando pedidos. Quando alguém abre o site da PastelApp, é o servidor que responde.'],
+        ['🧩', 'O que é Node.js?', 'É o programa que faz o código da Bia funcionar, assim como um vídeo precisa de um player. Sem ele, ou com uma versão muito antiga, o app não abre.'],
+      ],
+      pq: 'Um programa quase nunca funciona sozinho: ele usa outros programas e códigos prontos, chamados <b>dependências</b>. A Bia tinha a versão certa do Node.js, o servidor tinha uma antiga e a máquina de testes não tinha nenhuma. O container leva a versão certa junto, e deixa de importar o que está instalado em cada máquina.',
+      fig: ['🧾 Código', '+', '🧩 Node.js 22', '=', '🍱 Container'],
+      ia: ['por que um programa funciona em um computador e falha em outro, e como os containers do Docker resolvem isso', 'três computadores com versões diferentes do Node.js, antes e depois de usar um container'],
       txt: `<p>Você acabou de entrar como júnior de [[DevOps]] na <b>PastelApp</b>, um app de entrega de pastel. No primeiro dia, a Bia, que programa o app, reclama: no notebook dela tudo funciona, mas no [[servidor]] não.</p><p>O motivo: cada máquina tem programas e versões diferentes instalados.</p>`,
       m: 'Rode o app direto nas máquinas. Depois, rode dentro de um container.',
       w(el, done) {
-        const ms = [['💻', 'Notebook da Bia', 'tem Node 22', 1], ['🗄️', 'Servidor da loja', 'tem Node 14 (antigo)', 0], ['🖥️', 'Máquina de testes', 'não tem Node', 0]];
+        const ms = [['💻', 'Notebook da Bia', 'tem Node.js 22', 1], ['🗄️', 'Servidor da loja', 'tem Node.js 14 (antigo)', 0], ['🖥️', 'Máquina de testes', 'não tem Node.js', 0]];
         let mode = ''; const seen = new Set();
         const draw = () => paint(el, `<div class="row">${btn('r', '▶️ Rodar direto', { v: 'direto' })}${btn('r', '🍱 Rodar em um container', { v: 'box', c: 'main' })}</div>
-          <div class="grid3" style="margin-top:14px">${ms.map(([i, n, d, ok]) => { const w = mode === 'box' || ok; return `<div class="box ${mode ? (w ? 'ok' : 'bad') : ''}"><div style="font-size:2.2rem">${i}</div><h3>${n}</h3><span class="small">${d}</span><p>${!mode ? '⏸️ parado' : w ? '✅ Loja no ar' : '❌ Erro: versão errada ou faltando'}</p>${mode === 'box' ? '<div class="layer top">🍱 app + Node 22</div>' : ''}</div>`; }).join('')}</div>`);
+          <div class="grid3" style="margin-top:14px">${ms.map(([i, n, d, ok]) => { const w = mode === 'box' || ok; return `<div class="box ${mode ? (w ? 'ok' : 'bad') : ''}"><div style="font-size:2.2rem">${i}</div><h3>${n}</h3><span class="small">${d}</span><p>${!mode ? '⏸️ parado' : w ? '✅ Loja no ar' : '❌ Erro: versão errada ou faltando'}</p>${mode === 'box' ? '<div class="layer top">🍱 app + Node.js 22</div>' : ''}</div>`; }).join('')}</div>`);
         on(el, { r(v) { mode = v; seen.add(v); draw(); if (seen.size === 2) done(); } });
         draw();
       },
@@ -530,6 +556,12 @@ mod({
     },
     {
       t: 'Container ou máquina virtual?',
+      c: [
+        ['🧠', 'O que é memória?', 'É o espaço que os programas abertos ocupam. Quando acaba, a máquina fica lenta ou fecha programas. Por isso cada GB conta.'],
+        ['⚙️', 'O que é sistema operacional?', 'É o Windows, o Linux ou o macOS: o programa principal, que comanda a máquina. O coração dele se chama <b>núcleo</b> (em inglês, kernel).'],
+      ],
+      pq: 'Cada máquina virtual liga um sistema operacional inteiro só para ela. Três apps, três sistemas ocupando memória. Os containers usam o núcleo que já está ligado na máquina, então quase toda a memória vai para os apps.',
+      ia: ['a diferença entre container e máquina virtual, e por que o container gasta menos memória', 'dois servidores lado a lado, cortados em camadas: um com máquinas virtuais e outro com containers'],
       txt: `<p>Antes dos containers, era comum separar os programas com uma [[máquina virtual]]: um computador inteiro simulado, com sistema operacional próprio. Funciona, mas pesa.</p><p>Containers <b>compartilham</b> o núcleo do sistema da máquina onde estão.</p>`,
       m: 'Coloque 6 apps em cada lado e veja qual servidor lota primeiro.',
       w(el, done) {
@@ -545,10 +577,17 @@ mod({
     },
     {
       t: 'A imagem é montada em camadas',
+      c: [
+        ['📦', 'Por que preciso de uma imagem?', 'Para não instalar tudo na mão em cada máquina. Você escreve a receita uma vez, e o Docker monta o pacote a partir dela.'],
+        ['🧂', 'O que são os "ingredientes"?', 'São as dependências: códigos prontos, feitos por outras pessoas, que o app usa. A lista fica no arquivo <code>package.json</code>, e o <code>npm install</code> baixa todos.'],
+      ],
+      pq: 'A imagem não muda depois de pronta. Ao ligar um container, o Docker coloca uma camada fina por cima, onde ele pode trabalhar, sem mexer no molde. Por isso dá para ligar vários containers da mesma imagem, e todos começam iguais.',
+      fig: ['📜 Dockerfile', '→', '📦 Imagem', '→', '🍱 Containers'],
+      ia: ['a diferença entre Dockerfile, imagem, camada e container no Docker', 'um Dockerfile virando uma imagem em camadas, e a imagem dando origem a dois containers'],
       txt: `<p>Um container nasce de uma [[imagem]]. A imagem é montada seguindo uma receita, o [[Dockerfile]]. Cada linha da receita é um passo.</p>`,
       m: 'Monte a imagem linha por linha e ligue 2 containers com ela.',
       w(el, done) {
-        const L = [['FROM node:22-alpine', 'Começa de uma base pequena que já tem o Node'], ['WORKDIR /app', 'Entra na pasta /app'], ['COPY package.json .', 'Copia a lista de ingredientes'], ['RUN npm install', 'Instala os ingredientes'], ['COPY . .', 'Copia o código do app'], ['CMD ["node", "server.js"]', 'Anota o que ligar quando o container começar']];
+        const L = [['FROM node:22-alpine', 'Começa de uma base pequena que já tem o Node.js'], ['WORKDIR /app', 'Entra na pasta /app'], ['COPY package.json .', 'Copia a lista de ingredientes'], ['RUN npm install', 'Instala os ingredientes'], ['COPY . .', 'Copia o código do app'], ['CMD ["node", "server.js"]', 'Anota o que ligar quando o container começar']];
         let n = 0, c = 0;
         const draw = () => paint(el, `<div class="row">${btn('b', n < 6 ? `🔨 Executar a linha ${n + 1}` : 'Imagem pronta ✅', { c: n < 6 ? 'main' : '', off: n > 5 })}${btn('r', '▶️ Ligar um container', { c: n > 5 ? 'main' : '', off: n < 6 || c > 5 })}</div>
           <div class="grid2" style="margin-top:14px"><div class="box"><h3>📦 Imagem pastelapp:1.0</h3>${L.slice(0, n).map((l, i) => `<div class="layer ${i === n - 1 ? 'top' : ''}" data-k="l${i}">${esc(l[0])}</div>`).reverse().join('') || '<span class="small">vazia</span>'}</div>
@@ -561,6 +600,12 @@ mod({
     },
     {
       t: 'A ordem das linhas importa',
+      c: [
+        ['🗃️', 'O que é cache?', 'É guardar um resultado pronto para não refazer o trabalho. Como deixar a massa do pastel preparada na geladeira.'],
+        ['⏱️', 'Por que me importar com isso?', 'O time monta a imagem várias vezes por dia. Com uma ordem ruim, todo mundo espera a instalação de novo a cada mudança no código.'],
+      ],
+      pq: 'Cada camada é montada em cima da anterior. Se uma muda, o Docker não tem como garantir que as seguintes continuam certas, então refaz todas elas. Deixando por último o que muda mais, sobra pouca coisa para refazer.',
+      ia: ['como funciona o cache de camadas do Docker e por que o package.json é copiado antes do resto do código', 'duas pilhas de camadas, uma com ordem boa e outra com ordem ruim, marcando quais são refeitas quando só o código muda'],
       txt: `<p>O Docker guarda cada [[camada]] pronta. Se uma linha muda, ele refaz <b>dela para baixo</b>. Como o código muda todo dia e os ingredientes quase nunca, copiamos o código por último.</p>`,
       m: 'Clique nas linhas na ordem certa para montar o Dockerfile.',
       w(el, done) {
@@ -575,15 +620,25 @@ mod({
     },
     {
       t: 'Abrindo uma porta para o container',
-      txt: `<p>O container é fechado. O app atende na [[porta]] <b>3000</b>, mas do lado de dentro. Para chegar nele, ligamos uma porta do seu computador a uma porta do container.</p><p>O navegador vai abrir <code>http://localhost:8080</code>. <code>localhost</code> quer dizer "este computador".</p>`,
-      m: 'Escolha as duas portas para a loja abrir no navegador.',
+      c: [
+        ['🚪', 'O que é uma porta?', 'Um número que identifica um programa dentro do computador. Imagine um prédio: o [[IP]] é o endereço do prédio, e a porta é o número do apartamento.'],
+        ['🤔', 'Por que preciso disso?', 'Sem o número, o pedido chegaria ao prédio sem saber em qual apartamento tocar. Site, e-mail e banco de dados podem morar na mesma máquina porque cada um tem a sua porta.'],
+        ['👀', 'Por que nunca vi uma?', 'Porque o navegador esconde. Em sites com <code>https</code>, ele usa a porta 443 sozinho. Você só escreve o número quando é outro, como em <code>localhost:8080</code>.'],
+      ],
+      pq: 'O container tem uma rede própria, separada da rede do computador. O app atende na 3000 lá dentro, mas de fora ninguém enxerga. O <code>-p 8080:3000</code> cria uma passagem: o que chega na 8080 do computador é entregue na 3000 do container. Com um número errado, o pedido bate em uma porta onde ninguém atende.',
+      fig: ['🌐 Navegador', '→', '🚪 8080 do computador', '→', '🚪 3000 do container', '→', '🥟 Loja'],
+      ia: ['o que é uma porta de rede, por que ela existe e o que faz o comando docker run -p 8080:3000', 'um prédio em que o endereço é o IP e cada apartamento é uma porta, e depois o caminho do navegador até o app dentro do container'],
+      txt: `<p>Um computador roda vários programas ao mesmo tempo. Quando chega um pedido pela rede, como ele sabe a qual programa entregar? Pelo número da [[porta]].</p><p>O container também tem portas, mas do lado de dentro. A loja atende na <b>3000</b> do container, e o seu navegador vai abrir <code>http://localhost:8080</code>. <code>localhost</code> quer dizer "este computador", e <b>8080</b> é a porta. Falta ligar uma na outra.</p>`,
+      m: 'Bata em algumas portas para ver quem atende. Depois, escolha as duas portas que fazem a loja abrir no navegador.',
       w(el, done) {
-        let h = '3000', c = '80', st = '', m = 'Escolha as portas e teste.';
+        let h = '3000', c = '80', st = '', m = 'Escolha as portas e teste.', k = '';
+        const A = { 443: '🌐 O site atendeu.', 25: '✉️ O e-mail atendeu.', 5432: '🗄️ O banco de dados atendeu.', 9999: '🔇 Ninguém atende aqui. Nenhum programa está usando esta porta.' };
         const sel = (a, v, o, l) => `<label><span class="small">${l}</span><br><select data-a="${a}">${o.map(x => `<option ${x === v ? 'selected' : ''}>${x}</option>`).join('')}</select></label>`;
-        const draw = () => paint(el, `<div class="row">${sel('h', h, ['3000', '5000', '8080'], 'Porta do computador')}<b>→</b>${sel('c', c, ['80', '3000', '8080'], 'Porta do container')}${btn('t', '🌐 Abrir localhost:8080', { c: 'main' })}</div>
+        const draw = () => paint(el, `<div class="box"><h3>🏢 Um computador, várias portas</h3><div class="row">${Object.keys(A).map(x => btn('k', '🚪 ' + x, { v: x, c: k === x ? 'on' : '' })).join('')}</div><p style="margin-bottom:0">${k ? A[k] : 'Clique em uma porta para bater.'}</p></div>
+          <h3 style="margin:20px 0 10px">Agora, a porta do container</h3><div class="row">${sel('h', h, ['3000', '5000', '8080'], 'Porta do computador')}<b>→</b>${sel('c', c, ['80', '3000', '8080'], 'Porta do container')}${btn('t', '🌐 Abrir localhost:8080', { c: 'main' })}</div>
           <pre>docker run -p ${h}:${c} pastelapp:1.0</pre>${track('🌐 Navegador', '🍱 Loja (3000)', st)}${msg(m, st === 'ok' ? 'ok' : st ? 'bad' : '')}`);
-        const ch = k => v => { if (k === 'h') h = v; else c = v; st = ''; m = 'Teste de novo.'; draw(); };
-        on(el, { h: ch('h'), c: ch('c'), t() {
+        const ch = x => v => { if (x === 'h') h = v; else c = v; st = ''; m = 'Teste de novo.'; draw(); };
+        on(el, { k(v) { k = v; draw(); }, h: ch('h'), c: ch('c'), t() {
           if (h !== '8080') { st = 'no'; m = `O navegador bateu na porta 8080, mas você abriu a ${h}. Ninguém atendeu.`; }
           else if (c !== '3000') { st = 'no'; m = `O pedido entrou no container pela porta ${c}, mas o app atende na 3000.`; }
           else { st = 'ok'; m = '🥟 Loja aberta!'; done(); }
@@ -595,6 +650,13 @@ mod({
     },
     {
       t: 'Onde os dados ficam guardados',
+      c: [
+        ['♻️', 'Por que alguém apagaria um container?', 'Para atualizar. Em vez de consertar um container por dentro, você liga um novo com a versão nova e joga o antigo fora.'],
+        ['🗄️', 'O que é um banco de dados?', 'O programa que guarda as informações do app de forma organizada: pedidos, clientes, preços. É o que você menos quer perder.'],
+      ],
+      pq: 'O que o container grava fica em uma camada que pertence só a ele. Apagou o container, ela vai junto. O volume fica fora do container, e o container novo é ligado ao mesmo volume.',
+      fig: ['🍱 Container antigo', '→', '💾 Volume', '←', '🍱 Container novo'],
+      ia: ['por que os dados somem quando um container é apagado e como os volumes do Docker resolvem isso', 'um container sendo apagado e trocado por outro, primeiro sem volume e depois com volume'],
       txt: `<p>Container é descartável: apagar e criar outro é normal. Só que tudo que foi gravado <b>dentro</b> dele vai junto para o lixo. Para guardar de verdade, usamos um [[volume]].</p>`,
       m: 'Anote alguns pedidos e depois troque os containers por novos.',
       w(el, done) {
@@ -609,6 +671,13 @@ mod({
     },
     {
       t: 'Levando a imagem até o servidor',
+      c: [
+        ['☁️', 'Por que não copiar direto para o servidor?', 'Com um servidor, até daria. Com vinte, você copiaria vinte vezes e se perderia nas versões. No registry, a imagem fica em um lugar só, e cada servidor baixa dali.'],
+        ['🏷️', 'Como sei qual é a versão?', 'Pelo texto depois dos dois pontos, como em <code>pastelapp:1.0</code>. Ele se chama <b>tag</b>, que quer dizer etiqueta.'],
+      ],
+      pq: 'O servidor não enxerga os arquivos do notebook da Bia: são computadores diferentes. Os dois alcançam o registry. Por isso a imagem precisa subir (push) antes de ser baixada (pull).',
+      fig: ['💻 Notebook', '→', '☁️ Registry', '→', '🗄️ Servidor'],
+      ia: ['o que é um registry de imagens e o que fazem docker push e docker pull', 'o caminho de uma imagem do notebook até três servidores, passando pelo registry'],
       txt: `<p>A imagem está no notebook da Bia. Para chegar ao servidor, ela passa por um [[registry]], que é um depósito de imagens na internet.</p>`,
       m: 'Leve a imagem até o servidor e ligue a loja.',
       w(el, done) {
@@ -625,6 +694,13 @@ mod({
     },
     {
       t: 'Sua vez no terminal',
+      c: [
+        ['⌨️', 'Por que digitar em vez de clicar?', 'Muitos servidores nem têm janelas para clicar. E um comando pode ser salvo e repetido igualzinho amanhã.'],
+        ['🔤', 'O que são -d, -p e --name?', 'São opções do comando. <code>-d</code> roda em segundo plano, sem prender o terminal. <code>-p</code> liga as portas. <code>--name</code> dá um nome.'],
+        ['📔', 'Para que ler o log?', 'É o diário do programa. Quando algo quebra, costuma ser o primeiro lugar para olhar.'],
+      ],
+      pq: 'Um container parado não some: ele fica guardado, e só aparece com <code>docker ps -a</code> (o <b>a</b> vem de <i>all</i>, "todos"). Parar e apagar são coisas separadas para você poder ler os logs ou religar o container depois.',
+      ia: ['os comandos docker build, images, run, ps, logs, stop e rm, e o que significa cada parte de docker run -d -p 8080:3000 --name loja pastelapp:1.0', 'o ciclo de vida de um container, com o comando que leva de uma fase para a outra'],
       txt: `<p>No trabalho, você vai usar o Docker pelo [[terminal]]. Este é de mentira, então pode errar sem medo. O painel mostra o efeito de cada comando.</p>`,
       m: 'Complete a lista de tarefas.',
       w: term(() => {
@@ -644,6 +720,7 @@ mod({
     },
     {
       t: 'O que ficou?',
+      ia: ['uma revisão de Docker: imagem, container, Dockerfile, portas, volumes e registry', 'um mapa mental que ligue essas seis ideias, com uma frase curta em cada ligação'],
       txt: '<p>Sem pressa. Errou, aparece uma dica e você tenta de novo.</p>',
       m: 'Acerte as 4 perguntas.',
       w: quiz([
@@ -662,6 +739,13 @@ mod({
   steps: [
     {
       t: 'O plantão da madrugada',
+      c: [
+        ['💥', 'Por que um container cai?', 'Um erro no código, falta de memória ou um problema na máquina. Em sistemas grandes, é normal algo falhar. O importante é se recuperar rápido.'],
+        ['☸️', 'O Docker não bastava?', 'O Docker cuida bem de <b>uma</b> máquina. O Kubernetes cuida de containers espalhados por <b>várias</b> e decide o que fazer quando algo falha.'],
+      ],
+      pq: 'O Kubernetes repete o mesmo ciclo sem parar: olha o que existe, compara com o que foi pedido e corrige. Você não manda "religue o container 3". Você diz "quero 5 no ar", e ele descobre o que falta fazer.',
+      fig: ['👀 Olhar', '→', '⚖️ Comparar', '→', '🔧 Corrigir', '→', '🔁 Repetir'],
+      ia: ['por que o Kubernetes existe, se já temos o Docker, e o que é "estado desejado"', 'o ciclo de olhar, comparar e corrigir do Kubernetes quando um container cai'],
       txt: `<p>A PastelApp cresceu e agora tem 5 containers. Às vezes um deles trava. Hoje o plantão é seu: quando um cair, clique nele para religar.</p>`,
       m: 'Faça o plantão por 12 segundos. Depois, entregue o trabalho ao Kubernetes.',
       w(el, done) {
@@ -690,6 +774,12 @@ mod({
     },
     {
       t: 'Pod e Deployment',
+      c: [
+        ['🎁', 'Por que um Pod, e não só o container?', 'O Pod é a embalagem que o Kubernetes sabe carregar. Ela dá ao container um endereço na rede e, quando preciso, junta containers que só funcionam lado a lado.'],
+        ['👯', 'Por que ter cópias iguais?', 'Se uma cair, as outras seguem atendendo. E várias cópias atendem mais clientes ao mesmo tempo.'],
+      ],
+      pq: 'Você apagou um Pod, mas o pedido continuava o mesmo: "quero 3". Como só existiam 2, o Kubernetes criou mais um. É por isso que apagar um Pod não desliga o app. Para desligar, mude o pedido para 0 réplicas.',
+      ia: ['a diferença entre container, Pod, réplica e Deployment, e por que um Pod apagado é substituído', 'um Deployment com 3 Pods, um deles morrendo e outro nascendo no lugar'],
       txt: `<p>No Kubernetes, o container vai dentro de um [[Pod]]. E você quase nunca cria Pods na mão: cria um [[Deployment]] e diz quantas cópias quer. Cada cópia se chama [[réplica]].</p>`,
       m: 'Clique em um Pod para apagá-lo. Depois, peça 5 réplicas.',
       w(el, done) {
@@ -710,6 +800,13 @@ mod({
     },
     {
       t: 'Service: o endereço que não muda',
+      c: [
+        ['🏠', 'O que é um IP?', 'O endereço de uma máquina na rede, como <code>10.0.1.15</code>. É para lá que os dados são enviados, igual ao endereço em um envelope.'],
+        ['🔄', 'Por que o IP do Pod muda?', 'Porque o Pod não é consertado, é substituído. O novo é outro Pod e recebe outro endereço.'],
+      ],
+      pq: 'O Service é um endereço fixo com uma lista atrás: os IPs dos Pods que têm a etiqueta certa. Quando um Pod morre, sai da lista. Quando nasce outro, entra. O cliente só conhece o endereço fixo e não percebe a troca.',
+      fig: ['🙋 Cliente', '→', '🛎️ Service (fixo)', '→', '🍱 Pods (mudam)'],
+      ia: ['o que é um Service no Kubernetes e por que não devo usar o IP de um Pod', 'um cliente chegando aos Pods por um Service, antes e depois de os Pods serem trocados'],
       txt: `<p>Cada Pod ganha um [[IP]], que é o endereço dele na rede. Quando o Pod é trocado, o IP muda. Quem anotou o antigo fica batendo em porta vazia.</p><p>O [[Service]] resolve: um endereço fixo que encaminha para os Pods que existem agora.</p>`,
       m: 'Troque os Pods e tente fazer pedido dos dois jeitos.',
       w(el, done) {
@@ -730,6 +827,13 @@ mod({
     },
     {
       t: 'Seu primeiro YAML',
+      c: [
+        ['📄', 'Por que escrever um arquivo?', 'Um arquivo pode ser guardado, revisado por um colega e usado de novo. Se o cluster sumir, você recria o app a partir dele.'],
+        ['↔️', 'Por que os espaços importam?', 'No YAML, o recuo mostra o que está dentro do quê, como uma lista com subitens. Um espaço a mais pode mudar o sentido ou dar erro.'],
+        ['🏷️', 'Por que a etiqueta aparece duas vezes?', 'Em <code>template</code>, ela é colada nos Pods. Em <code>selector</code>, ela diz ao Deployment quais Pods são dele.'],
+      ],
+      pq: 'Cada linha respondeu a uma pergunta: que tipo de coisa (<code>kind</code>), com que nome (<code>name</code>), quantas (<code>replicas</code>) e feita de quê (<code>image</code>). Você não disse em qual máquina rodar nem em que ordem ligar. Isso o Kubernetes resolve.',
+      ia: ['como ler, linha por linha, um arquivo YAML de Deployment do Kubernetes com 3 réplicas', 'um YAML de Deployment com uma seta saindo de cada parte e apontando para o que ela cria no cluster'],
       txt: `<p>Para pedir algo ao Kubernetes, você escreve um arquivo [[YAML]]. Ele descreve <b>o resultado</b> que você quer, e o Kubernetes decide como chegar lá.</p>`,
       m: 'Peça 3 cópias da imagem pastelapp:1.0.',
       w: yaml(`apiVersion: apps/v1
@@ -758,6 +862,12 @@ spec:
     },
     {
       t: 'Conversando com o cluster',
+      c: [
+        ['🗣️', 'Como se lê um comando?', 'Muitos seguem a ordem <b>verbo, coisa, nome</b>. <code>kubectl delete pod loja-x7</code> quer dizer "apague o Pod loja-x7".'],
+        ['🖥️', 'O que é um node?', 'Uma máquina do cluster. Não confunda com o Node.js, que roda o código da Bia. O nome é parecido, mas um não tem relação com o outro.'],
+      ],
+      pq: 'O <code>apply</code> não liga containers. Ele entrega o arquivo ao cluster, que anota o pedido e trabalha para cumprir. Por isso o comando termina logo, e no cluster de verdade os Pods ainda levam alguns segundos para ficar prontos.',
+      ia: ['os comandos kubectl get, apply, delete e scale, e o que acontece no cluster depois de cada um', 'o kubectl enviando um pedido ao cluster e os Pods aparecendo em duas máquinas'],
       txt: `<p>O [[kubectl]] é o programa que leva seus pedidos ao [[cluster]], que é o conjunto de máquinas do Kubernetes.</p>`,
       m: 'Complete a lista de tarefas.',
       w: term(() => {
@@ -774,7 +884,9 @@ spec:
       after: 'Você apagou um Pod e o Deployment colocou outro no lugar. É o plantão automático em ação.',
     },
     {
-      t: 'O que ficou?', txt: '', m: 'Acerte as 3 perguntas.',
+      t: 'O que ficou?',
+      ia: ['uma revisão de Kubernetes básico: Pod, Deployment, réplica, Service, label e YAML', 'um mapa mental que ligue essas seis ideias, com uma frase curta em cada ligação'],
+      txt: '', m: 'Acerte as 3 perguntas.',
       w: quiz([
         { q: 'Você pediu 4 réplicas e um Pod morreu. O que acontece?', o: ['O Kubernetes cria um Pod novo para voltar a 4', 'Ficam 3 até alguém perceber', 'O Deployment inteiro é reiniciado'], h: 'Ele compara o que você pediu com o que existe.', e: 'O novo Pod tem outro nome e outro IP.' },
         { q: 'Por que não anotar o IP de um Pod?', o: ['Porque ele muda quando o Pod é trocado', 'Porque é secreto', 'Porque Pods não têm IP'], h: 'Lembre do papel com o IP antigo.', e: 'Por isso usamos um Service.' },
@@ -804,6 +916,12 @@ mod({
   steps: [
     {
       t: 'Conheça a equipe',
+      c: [
+        ['🏢', 'Por que separar quem decide de quem trabalha?', 'Se uma cozinha pegar fogo, a gerência continua de pé e passa o serviço para as outras. E um app pesado não atrapalha quem toma as decisões.'],
+        ['🧩', 'Por que tantas peças?', 'Cada uma faz um tipo de trabalho. Quando algo dá errado, o sintoma ajuda a achar a peça certa.'],
+      ],
+      pq: 'Um cluster precisa responder a quatro perguntas. Quem recebe os pedidos? O API Server. Onde eles ficam anotados? No etcd. Quem percebe o que falta? O Controller Manager. Em qual máquina rodar? O Scheduler decide. Depois, alguém precisa executar em cada máquina: kubelet, runtime e kube-proxy.',
+      ia: ['a arquitetura do Kubernetes: API Server, etcd, Scheduler, Controller Manager, kubelet, kube-proxy e container runtime', 'o control plane e dois worker nodes, com cada peça no lugar certo e uma frase dizendo o que ela faz'],
       txt: `<p>Um cluster tem dois tipos de máquina. O [[control plane]] decide. Os [[worker node|worker nodes]] trabalham: é neles que o seu app roda.</p>`,
       m: 'Clique nas 7 peças para conhecer cada uma.',
       w(el, done) {
@@ -816,6 +934,12 @@ mod({
     },
     {
       t: 'A viagem de um pedido',
+      c: [
+        ['📮', 'O que o apply envia?', 'O conteúdo do seu YAML, pela rede, até o API Server. O kubectl é só o mensageiro.'],
+        ['⏳', 'O que são Pending e Running?', 'São fases do Pod. <b>Pending</b>: foi anotado, mas ainda não está rodando. <b>Running</b>: está rodando.'],
+      ],
+      pq: 'As peças não dão ordens umas às outras. Cada uma observa o API Server e age quando aparece algo do interesse dela. Assim, se o Scheduler cair por um minuto, o pedido não se perde: ao voltar, ele vê os Pods sem máquina e continua.',
+      ia: ['tudo que acontece no Kubernetes entre digitar kubectl apply e o Pod ficar Running', 'uma linha do tempo numerada com kubectl, API Server, etcd, Controller Manager, Scheduler, kubelet e runtime'],
       txt: `<p>Você digita <code>kubectl apply -f deployment.yaml</code>. O que acontece até o Pod ligar?</p>`,
       m: 'Acompanhe o pedido até o fim.',
       w(el, done) {
@@ -837,6 +961,11 @@ mod({
     },
     {
       t: 'Laboratório do caos',
+      c: [
+        ['🧪', 'Por que quebrar de propósito?', 'No trabalho, você vê o sintoma antes da causa. Aqui você treina ligar um ao outro, sem prejuízo.'],
+      ],
+      pq: 'O site ficou no ar porque o cliente fala com os Pods, e não com o API Server. O Pod novo parou porque, sem o Scheduler, ninguém anota em qual máquina ele deve rodar, e nenhum kubelet o assume. E o container travado não voltou porque quem vigia os containers de cada máquina é o kubelet.',
+      ia: ['o que para de funcionar no Kubernetes quando cai cada peça: API Server, etcd, Scheduler, Controller Manager, kubelet e kube-proxy', 'uma tabela com a peça que caiu, o que continua funcionando, o que para e por quê, e um diagrama do caso do Scheduler'],
       txt: `<p>O melhor jeito de entender uma peça é desligá-la. Clique em uma peça para desligar ou religar, e depois teste uma ação.</p>`,
       m: 'Faça as 3 descobertas.',
       w(el, done) {
@@ -876,7 +1005,9 @@ mod({
       after: 'Se o control plane cai, <b>o que já roda continua rodando</b>. O que para são as mudanças: criar, mover e substituir Pods.',
     },
     {
-      t: 'Quem faz o quê?', txt: '', m: 'Ligue cada tarefa à peça responsável.',
+      t: 'Quem faz o quê?',
+      ia: ['a função de cada peça do Kubernetes e como não confundir Scheduler, Controller Manager e kubelet', 'uma pastelaria em que cada funcionário representa uma peça do Kubernetes'],
+      txt: '', m: 'Ligue cada tarefa à peça responsável.',
       w: match([
         ['Guarda o estado do cluster', 'etcd', 'é o caderno oficial.'],
         ['Escolhe o node de um Pod novo', 'Scheduler', 'escolhe, mas não liga.'],
@@ -888,7 +1019,9 @@ mod({
       after: 'Se você consegue explicar essas seis peças com suas palavras, já responde bem a boa parte das perguntas de arquitetura.',
     },
     {
-      t: 'O que ficou?', txt: '', m: 'Acerte as 3 perguntas.',
+      t: 'O que ficou?',
+      ia: ['uma revisão da arquitetura do Kubernetes, com control plane, worker nodes e etcd', 'o cluster completo, com setas mostrando que as peças conversam por meio do API Server'],
+      txt: '', m: 'Acerte as 3 perguntas.',
       w: quiz([
         { q: 'O API Server caiu. O que acontece com o site, que já estava no ar?', o: ['Continua atendendo', 'Cai na mesma hora', 'Volta para a versão anterior'], h: 'Você testou isso no laboratório do caos.', e: 'Só não dá para fazer mudanças no cluster até ele voltar.' },
         { q: 'Qual peça conversa diretamente com o etcd?', o: ['API Server', 'kubelet', 'Scheduler'], h: 'Só uma peça tem acesso ao caderno.', e: 'As outras leem e escrevem por meio do API Server.' },
@@ -904,6 +1037,13 @@ mod({
   steps: [
     {
       t: 'Sem plugin, sem rede',
+      c: [
+        ['📨', 'O que é um pacote?', 'Um pedacinho de dado que viaja pela rede. Abrir uma página envia e recebe muitos deles.'],
+        ['🔌', 'O que é um plugin?', 'Um complemento que você instala para um programa ganhar uma função. Aqui, a função é a rede.'],
+        ['🤔', 'Por que a rede não vem pronta?', 'Porque cada empresa tem necessidades diferentes. O Kubernetes define as regras, e você escolhe quem faz o trabalho.'],
+      ],
+      pq: 'Sem plugin, ninguém entrega IP aos Pods, e sem IP não há para onde mandar o pacote. O plugin dá um IP a cada Pod e faz os pacotes chegarem às outras máquinas. Por isso o node só fica <code>Ready</code> (pronto) depois que ele é instalado.',
+      ia: ['o que é CNI, para que serve um plugin de rede no Kubernetes e as diferenças entre Flannel, Calico e Cilium', 'dois nodes com um Pod em cada, mostrando um pacote que não chega sem plugin e chega com plugin'],
       txt: `<p>O Kubernetes não traz a rede dos Pods pronta. Ele define um padrão, o [[CNI]], e você instala um <b>plugin</b> que segue esse padrão.</p>`,
       m: 'Tente enviar um pacote sem plugin. Depois, instale um e tente de novo.',
       w(el, done) {
@@ -923,6 +1063,13 @@ mod({
     },
     {
       t: 'DNS interno: chamando pelo nome',
+      c: [
+        ['📇', 'O que é DNS?', 'A agenda de contatos da rede. Você procura pelo nome, e ela devolve o IP. É o que acontece também quando você abre um site.'],
+        ['📁', 'O que é um namespace?', 'Uma divisão do cluster, como uma pasta. Dois times podem ter um Service chamado <code>api</code> sem conflito, cada um na sua.'],
+      ],
+      pq: 'Quando você usa um nome curto, o Pod completa com o namespace <b>dele</b>. Procurar <code>pagamento</code> vira <code>pagamento.loja</code>, que não existe, porque esse Service mora em <code>financeiro</code>. Ao escrever <code>pagamento.financeiro</code>, você diz em qual pasta procurar.',
+      fig: ['🍱 Pod pergunta o nome', '→', '📇 CoreDNS', '→', '🏠 IP do Service'],
+      ia: ['como funciona o DNS interno do Kubernetes e por que o nome curto de um Service só funciona no mesmo namespace', 'um Pod perguntando ao CoreDNS por um Service do mesmo namespace e por um de outro namespace'],
       txt: `<p>Ninguém decora IP. Dentro do cluster, o [[CoreDNS]] transforma o nome de um Service no IP dele.</p><p>Você está em um Pod do [[namespace]] <code>loja</code>. Existem dois Services: <code>api</code>, no namespace <code>loja</code>, e <code>pagamento</code>, no namespace <code>financeiro</code>.</p>`,
       m: 'Encontre os dois Services pelo nome.',
       w(el, done) {
@@ -947,6 +1094,13 @@ mod({
     },
     {
       t: 'Network Policy: o porteiro',
+      c: [
+        ['⚙️', 'O que é a API aqui?', 'O programa que recebe os pedidos do site e conversa com o banco de dados. O site não precisa falar direto com o banco.'],
+        ['🔐', 'Por que bloquear dentro do cluster?', 'Se um invasor tomar conta de um Pod, ele tenta alcançar os outros. Com menos caminhos abertos, o estrago é menor.'],
+        ['↘️', 'O que é ingress?', 'Entrada: as conexões que chegam ao Pod. As que saem dele se chamam <b>egress</b>.'],
+      ],
+      pq: 'Enquanto nenhuma política escolhe um Pod, ele aceita todo mundo. Basta uma regra de entrada escolher o banco para a lógica se inverter: só passa quem está na lista. E quem barra de verdade é o plugin de rede. O Kubernetes só guarda a regra, e por isso o Flannel sozinho a ignora.',
+      ia: ['o que é uma Network Policy no Kubernetes, por que tudo é liberado por padrão e por que o plugin de rede precisa dar suporte', 'API, site e invasor tentando chegar ao banco de dados, antes e depois da Network Policy'],
       txt: `<p>Por padrão, <b>todo Pod fala com todo Pod</b>. Até um programa invadido consegue chegar ao banco de dados. Uma [[Network Policy]] diz quem pode entrar.</p>`,
       m: 'Deixe só a API chegar ao banco.',
       w(el, done) {
@@ -977,7 +1131,9 @@ spec:
       after: 'Quando uma política protege um Pod, só entra o que foi permitido. As permissões se somam. E o plugin precisa dar suporte: troque para Flannel e teste de novo para ver a pegadinha.',
     },
     {
-      t: 'O que ficou?', txt: '', m: 'Acerte as 4 perguntas.',
+      t: 'O que ficou?',
+      ia: ['uma revisão de rede no Kubernetes: CNI, CoreDNS, namespaces e Network Policy', 'o caminho de um pedido do site até o banco, marcando onde entram o DNS, o plugin de rede e a Network Policy'],
+      txt: '', m: 'Acerte as 4 perguntas.',
       w: quiz([
         { q: 'O que um plugin CNI faz?', o: ['Dá IP aos Pods e conecta os Pods entre as máquinas', 'Guarda o estado do cluster', 'Cria as imagens dos containers'], h: 'Sem ele, os Pods ficaram sem IP.', e: 'Exemplos: Calico, Cilium e Flannel.' },
         { q: 'Um Pod do namespace <code>site</code> quer falar com o Service <code>estoque</code>, do namespace <code>loja</code>. Que nome usar?', o: ['estoque.loja', 'estoque', 'loja.estoque'], h: 'Primeiro o nome, depois a "família".', e: 'O nome completo também funciona: estoque.loja.svc.cluster.local.' },
@@ -994,6 +1150,12 @@ mod({
   steps: [
     {
       t: 'DaemonSet: um em cada máquina',
+      c: [
+        ['📋', 'Para que coletar logs?', 'Cada máquina guarda os próprios logs. Juntando tudo em um lugar, você investiga um erro sem entrar em dezenas de máquinas.'],
+        ['🤔', 'Não bastava um Deployment com 5 réplicas?', 'Não. Dois Pods poderiam cair na mesma máquina, e outra ficaria sem nenhum. E uma máquina nova chegaria sem coletor.'],
+      ],
+      pq: 'O Deployment segue um <b>número</b>. O DaemonSet segue a <b>lista de máquinas</b>: entrou uma, ele cria um Pod nela; saiu uma, o Pod dela sai junto.',
+      ia: ['a diferença entre DaemonSet e Deployment e quando usar cada um', 'três nodes com os Pods de um DaemonSet e de um Deployment, e o que muda quando entra um quarto node'],
       txt: `<p>O Seu Nilo, dono da PastelApp, quer um coletor de [[log|logs]] em <b>toda</b> máquina. Com um Deployment, você diz <b>quantos</b>. Com um [[DaemonSet]], você diz <b>em todas</b>.</p>`,
       m: 'Aumente o cluster até 5 máquinas e observe os Pods amarelos.',
       w(el, done) {
@@ -1009,6 +1171,13 @@ mod({
     },
     {
       t: 'Pedindo um disco',
+      c: [
+        ['💽', 'Por que não usar o disco da própria máquina?', 'Porque o Pod novo pode nascer em outra máquina, e os dados ficariam para trás. Um disco separado pode acompanhar o Pod.'],
+        ['🧾', 'Por que pedir, em vez de criar o disco?', 'Assim, quem faz o app não precisa saber de onde vem o disco. Basta dizer o tamanho e o tipo.'],
+      ],
+      pq: 'O disco não pertence ao Pod, pertence ao pedido (PVC). Apagou o Pod, o PVC continua lá, e o Pod novo usa o mesmo. Cuidado: apagar o <b>PVC</b> costuma apagar o disco e os dados.',
+      fig: ['🗄️ Pod', '→', '📝 PVC', '→', '💽 PV'],
+      ia: ['a relação entre StorageClass, PVC e PV no Kubernetes e por que os dados sobrevivem à troca do Pod', 'um Pod ligado a um PVC, o PVC ligado a um PV, e o Pod sendo trocado sem perder os dados'],
       txt: `<p>Lembra do volume do Docker? No Kubernetes, o pedido de disco é um [[PVC]]. Ele aponta para uma [[StorageClass]], que é o <b>tipo</b> de disco. O disco de verdade que chega é o [[PV]].</p>`,
       m: 'Crie um disco, anote um pedido e troque o Pod. O pedido precisa sobreviver.',
       w(el, done) {
@@ -1036,6 +1205,12 @@ mod({
     },
     {
       t: 'Incidente: o disco não chega',
+      c: [
+        ['🏭', 'O que é PROVISIONER?', 'O programa que sabe criar o disco de verdade. Neste exemplo, ele cria discos na nuvem da Amazon, a AWS.'],
+        ['📏', 'O que é 10Gi?', 'Um tamanho: pouco mais de 10 GB.'],
+      ],
+      pq: 'O Kubernetes não escolhe um tipo parecido. Como <code>super-rapido</code> não está na lista, nenhum programa assumiu a criação do disco, e o pedido ficou esperando. Ele espera em vez de desistir porque essa StorageClass ainda poderia ser criada depois.',
+      ia: ['por que um PVC fica em Pending no Kubernetes e como investigar, passo a passo', 'uma árvore de decisão para descobrir por que um PVC está Pending'],
       txt: `<p>O PVC do banco está <code>Pending</code> há uma hora. Você lista os tipos de disco do cluster:</p><pre>$ kubectl get storageclass
 NAME         PROVISIONER
 rapido       ebs.csi.aws.com
@@ -1060,7 +1235,9 @@ banco-dados   Bound    10Gi       rapido</pre>` + msg('Bound: o pedido foi atend
       after: 'PVC parado em <code>Pending</code>? Comece conferindo se a StorageClass existe. <code>kubectl describe pvc</code> mostra o motivo.',
     },
     {
-      t: 'O que ficou?', txt: '', m: 'Acerte as 3 perguntas.',
+      t: 'O que ficou?',
+      ia: ['uma revisão de DaemonSet, StorageClass, PVC e PV no Kubernetes', 'um restaurante em que o cardápio é a StorageClass, o pedido é o PVC e o prato é o PV'],
+      txt: '', m: 'Acerte as 3 perguntas.',
       w: quiz([
         { q: 'Você precisa de um agente de monitoramento em todos os nodes. O que usar?', o: ['DaemonSet', 'Deployment com muitas réplicas', 'StorageClass'], h: 'Qual é o "extintor"?', e: 'Entrou um node novo, o Pod aparece nele sozinho.' },
         { q: 'Qual é o papel da StorageClass?', o: ['Descrever um tipo de disco e como criá-lo', 'Guardar os dados do banco', 'Escolher o node do Pod'], h: 'É o cardápio, não o prato.', e: 'Quem guarda os dados é o PV.' },
@@ -1114,6 +1291,13 @@ mod({
   steps: [
     {
       t: 'HPA: mais Pods',
+      c: [
+        ['🧮', 'O que é CPU?', 'A parte do computador que faz as contas. Perto de 100%, ela não dá conta, e os pedidos formam fila.'],
+        ['💸', 'Por que não deixar 12 Pods sempre ligados?', 'Porque máquina ligada custa dinheiro. Na terça de manhã, 2 Pods bastam.'],
+      ],
+      pq: 'O HPA olha o uso médio dos Pods. Se passa do alvo, ele aumenta as réplicas, e o trabalho se divide. Quando o uso cai, faz o contrário. Ele espera antes de reduzir porque o movimento pode voltar logo.',
+      fig: ['📈 Mais clientes', '→', '🔥 CPU sobe', '→', '🍱 Mais Pods', '→', '😌 CPU desce'],
+      ia: ['como o HPA do Kubernetes decide quantos Pods criar, com a conta feita passo a passo', 'a CPU subindo, o HPA criando Pods e a CPU voltando ao normal'],
       txt: `<p>Sexta à noite, todo mundo quer pastel. O [[HPA]] mede o uso dos Pods e muda a <b>quantidade</b> deles.</p>`,
       m: 'Ligue o HPA, suba o movimento para 800 ou mais e espere todos serem atendidos. Depois, baixe para 300 ou menos.',
       w: scaleSim(false),
@@ -1122,6 +1306,13 @@ mod({
     },
     {
       t: 'Cluster Autoscaler: mais máquinas',
+      c: [
+        ['🧱', 'Por que um Pod não cabe?', 'Cada Pod reserva um pouco de CPU e memória. Quando as reservas enchem a máquina, o próximo fica esperando.'],
+        ['☁️', 'De onde vem a máquina nova?', 'Da nuvem: empresas como Amazon, Google e Microsoft alugam computadores que ligam em poucos minutos.'],
+      ],
+      pq: 'O HPA muda o número de Pods, mas não sabe criar máquinas. Os Pods sem lugar ficam <code>Pending</code>, e é esse sinal que o Cluster Autoscaler procura. Primeiro falta espaço, depois chega a máquina. Por isso há uma demora.',
+      fig: ['🍱 Mais Pods', '→', '⏳ Falta espaço', '→', '🏭 Máquina nova'],
+      ia: ['como o Cluster Autoscaler funciona e como ele trabalha junto com o HPA', 'Pods em Pending por falta de espaço, uma máquina nova entrando no cluster e os Pods sendo colocados nela'],
       txt: `<p>Mais Pods precisam de mais espaço. Aqui cada máquina comporta 4 Pods e o HPA já está ligado. O [[Cluster Autoscaler]] adiciona máquinas quando há Pods sem lugar.</p>`,
       m: 'Suba o movimento até faltar máquina. Depois, ligue o Cluster Autoscaler.',
       w: scaleSim(true),
@@ -1130,6 +1321,12 @@ mod({
     },
     {
       t: 'VPA: Pods do tamanho certo',
+      c: [
+        ['📐', 'O que é reservar memória?', 'No YAML, você diz quanto o Pod precisa (<code>requests</code>) e o máximo que ele pode usar (<code>limits</code>). O primeiro ajuda a achar espaço. O segundo protege os vizinhos.'],
+        ['🤔', 'Por que não reservar bastante e pronto?', 'Porque a reserva ocupa lugar na máquina mesmo sem uso. Reservas grandes demais enchem as máquinas e aumentam a conta.'],
+      ],
+      pq: 'Quando o container passa do limite de memória, ele é encerrado para não prejudicar os outros. O VPA observa o consumo ao longo do tempo e aproxima a reserva do uso real.',
+      ia: ['o que são requests e limits no Kubernetes, o que é OOMKilled e como o VPA ajuda', 'três Pods: um com memória de menos, um com memória de sobra e um do tamanho certo'],
       txt: `<p>Cada Pod reserva um pedaço de memória. Reservou pouco, o container é morto. Reservou demais, você paga por memória parada. O [[VPA]] ajusta o <b>tamanho</b> do Pod.</p>`,
       m: 'Sem o VPA, aumente a memória usada até o Pod cair. Depois, ligue o VPA.',
       w(el, done) {
@@ -1149,7 +1346,9 @@ mod({
       ana: 'O cozinheiro está apertado? Dê a ele <b>uma bancada maior</b>.',
     },
     {
-      t: 'Qual deles resolve?', txt: '', m: 'Escolha o autoscaler certo para cada situação.',
+      t: 'Qual deles resolve?',
+      ia: ['como escolher entre HPA, VPA e Cluster Autoscaler, com um exemplo do dia a dia para cada um', 'uma árvore de decisão que começa em "meu app está lento" e termina em um dos três'],
+      txt: '', m: 'Escolha o autoscaler certo para cada situação.',
       w: match([
         ['O movimento dobrou e os Pods estão com a CPU alta', 'HPA', 'mais Pods dividem o trabalho.'],
         ['Há Pods Pending porque as máquinas estão cheias', 'Cluster Autoscaler', 'é preciso mais máquinas.'],
@@ -1160,6 +1359,7 @@ mod({
     },
     {
       t: 'O que ficou?',
+      ia: ['uma revisão de HPA, VPA e Cluster Autoscaler, incluindo a conta que o HPA faz', 'os três lado a lado: mais Pods, Pods maiores e mais máquinas'],
       txt: `<p>A conta do HPA é simples:</p><pre>Total de Pods = Pods atuais × (uso atual ÷ uso desejado)</pre><p>Se der número quebrado, arredonde para cima.</p>`,
       m: 'Acerte as 3 perguntas.',
       w: quiz([
@@ -1177,6 +1377,12 @@ mod({
   steps: [
     {
       t: 'Três jeitos de trocar a versão',
+      c: [
+        ['🛑', 'Por que não desligar e ligar de novo?', 'Porque, nesse intervalo, o cliente vê um erro. Um minuto na sexta à noite são muitos pastéis perdidos.'],
+        ['👥', 'Por que manter duas versões juntas?', 'Para sempre haver alguém atendendo. Só que as duas precisam funcionar com o mesmo banco de dados, e isso exige cuidado.'],
+      ],
+      pq: 'As três estratégias respondem à mesma pergunta: <b>quem recebe a versão nova, e quando?</b> No rolling, os clientes mudam aos poucos, junto com os Pods. No blue-green, todos de uma vez. No canary, um grupo pequeno vai na frente.',
+      ia: ['as estratégias de deploy rolling update, blue-green e canary, com vantagens e desvantagens', 'uma linha do tempo para cada estratégia, mostrando os Pods da versão 1 e da versão 2 em cada momento'],
       txt: `<p>A versão 2 está pronta. Fazer o [[deploy]] desligando tudo e ligando de novo deixaria a loja fora do ar. Existem jeitos melhores.</p>`,
       m: 'Veja as três estratégias até o fim.',
       w(el, done) {
@@ -1198,6 +1404,13 @@ mod({
     },
     {
       t: 'E se a versão nova tiver um bug?',
+      c: [
+        ['🐛', 'O que é um bug?', 'Um defeito no programa. Os testes pegam muitos, mas alguns só aparecem com clientes de verdade.'],
+        ['🩺', 'O que é monitoramento?', 'Programas que medem o app o tempo todo: quantos erros, quanta demora. São eles que avisam que algo vai mal.'],
+      ],
+      pq: 'O estrago depende de quantos clientes estão na versão ruim e por quanto tempo. No blue-green, eram todos. No canary, só 10%, durante o mesmo tempo. No rolling, o número cresceu a cada passo e diminuiu aos poucos na volta.',
+      fig: ['👥 Clientes na versão 2', '×', '⏱️ Tempo', '=', '💥 Estrago'],
+      ia: ['por que um bug atinge quantidades diferentes de clientes em rolling update, blue-green e canary', 'um gráfico simples para cada estratégia, com o tempo na horizontal e os clientes afetados na vertical'],
       txt: `<p>São 100 clientes a cada instante. O monitoramento demora um pouco para notar o erro, e então é feito o [[rollback]].</p>`,
       m: 'Lance uma versão boa. Depois, lance uma com bug e compare.',
       w(el, done) {
@@ -1223,6 +1436,12 @@ mod({
     },
     {
       t: 'Incidente: a versão que não sobe',
+      c: [
+        ['🔍', 'Por onde começo a investigar?', '<code>get pods</code> mostra <b>qual</b> Pod está mal. <code>describe pod</code> mostra <b>por quê</b>, na parte Events (acontecimentos).'],
+        ['⏪', 'Por que voltar antes de consertar?', 'Porque assim o risco acaba primeiro, e você procura a causa com calma.'],
+      ],
+      pq: 'A imagem 3.0 nunca foi enviada ao registry. Lembra do <code>docker push</code>? O node tentou baixar algo que não existe e ficou repetindo a tentativa. Como o Pod novo nunca ficou pronto, o Kubernetes manteve os antigos atendendo.',
+      ia: ['o que é ImagePullBackOff no Kubernetes, quais são as causas comuns e como investigar e voltar a versão', 'uma árvore de decisão para investigar um Pod que não sobe, com o comando kubectl de cada passo'],
       txt: `<p>A versão 2.0 vai para o ar. Logo depois, a Bia pede a 3.0, mas esqueceu de um detalhe. Descubra qual e conserte.</p>`,
       m: 'Complete a lista de tarefas.',
       w: term(() => {
@@ -1239,7 +1458,9 @@ mod({
       after: '<code>ImagePullBackOff</code> quer dizer que a imagem não pôde ser baixada. E a loja não caiu: no rolling update, os Pods antigos continuam atendendo enquanto os novos não ficam prontos.',
     },
     {
-      t: 'Qual estratégia usar?', txt: '', m: 'Escolha a estratégia para cada situação.',
+      t: 'Qual estratégia usar?',
+      ia: ['como escolher entre rolling update, blue-green e canary e como justificar a escolha em uma entrevista', 'uma árvore de decisão que termina em uma das três estratégias'],
+      txt: '', m: 'Escolha a estratégia para cada situação.',
       w: match([
         ['Quero testar a novidade com 5% dos clientes primeiro', 'Canary', 'pouca gente vê primeiro.'],
         ['Quero o padrão do Kubernetes, sem ferramenta extra', 'Rolling update', 'já vem no Deployment.'],
@@ -1249,7 +1470,9 @@ mod({
       after: 'Em entrevista, diga a estratégia <b>e o motivo</b>. O motivo vale mais.',
     },
     {
-      t: 'O que ficou?', txt: '', m: 'Acerte as 3 perguntas.',
+      t: 'O que ficou?',
+      ia: ['uma revisão de estratégias de deploy, rollback e monitoramento', 'as três estratégias lado a lado, com custo, risco e velocidade para voltar atrás'],
+      txt: '', m: 'Acerte as 3 perguntas.',
       w: quiz([
         { q: 'Qual é a desvantagem do blue-green?', o: ['Precisa do dobro de recursos durante a troca', 'A loja sempre sai do ar', 'Não permite voltar atrás'], h: 'Havia dois ambientes completos.', e: 'Em troca, o rollback é muito rápido.' },
         { q: 'O que é indispensável para um canary funcionar bem?', o: ['Monitorar a versão nova', 'Desligar a versão antiga antes', 'Ter só um Pod'], h: 'De que adianta o canário se ninguém olha para ele?', e: 'São as medidas que dizem se dá para avançar.' },
@@ -1347,12 +1570,60 @@ function home(el) {
   on(el, { go(v) { location.hash = '#/' + v; } });
 }
 
+// ---------- pedir ajuda a uma IA ----------
+const IA = {
+  'Explique do zero': () => `Explique nesta ordem:
+1. O que é.
+2. Que problema resolve e o que aconteceria sem isso.
+3. Uma comparação com o dia a dia.
+4. Um exemplo pequeno, passo a passo.
+No fim, me faça uma pergunta para ver se eu entendi.`,
+  'Desenhe para mim': s => `Aprendo melhor vendo. Faça um diagrama com caixas e setas, mostrando: ${s.ia[1]}.
+Numere os passos e, embaixo, diga o que acontece em cada um e por quê.
+Se você conseguir criar imagens, gere também uma ilustração simples, com poucas palavras e em português.
+Depois, mostre o mesmo desenho quando algo dá errado: o que quebra e onde.`,
+  'Por que isso acontece?': () => `Quero entender a causa, e não decorar. Explique como uma corrente: "isto acontece, por isso aquilo acontece".
+Em cada passo, responda "por que é assim?".
+Depois, diga o que mudaria se uma das partes não existisse.`,
+  'Me teste': () => `Ainda não me explique nada. Faça 5 perguntas, uma de cada vez, da mais fácil até uma de entrevista de emprego.
+Espere a minha resposta antes de continuar. Se eu errar, dê uma dica e me deixe tentar de novo. Depois, explique o motivo.`,
+};
+function ajuda(el, s) {
+  let k = 'Explique do zero', d = '';
+  el.innerHTML = `<summary>🤖 Não entendeu? Peça ajuda a uma IA</summary>
+    <p>Escolha o tipo de ajuda, copie o texto e cole em uma IA, como ChatGPT, Claude ou Gemini.</p><div class="row ks"></div>
+    <label style="display:block;margin:14px 0">Sua dúvida, se tiver uma:<br><input type="text" data-a="d" style="width:100%" placeholder="Exemplo: não entendi a parte das setas"></label>
+    <label>Texto para copiar:<textarea rows="11" spellcheck="false"></textarea></label>${btn('copy', '📋 Copiar o texto', { c: 'main' })}<div class="fb" aria-live="polite"></div>
+    <p><b>Dicas para a IA desenhar melhor</b></p><ul><li>Desenho confuso? Peça: "refaça com no máximo 5 caixas".</li><li>Quer uma imagem? Peça: "gere uma imagem disso, como um quadrinho".</li><li>Apareceu um código que começa com <code>graph</code> ou <code>flowchart</code>? Cole em <code>mermaid.live</code> para ver o desenho.</li><li>Ainda difícil? Peça: "explique usando uma pastelaria".</li></ul>
+    <p class="small">IAs também erram. Se algo contrariar a lição, pergunte de novo ou confira com alguém. Nunca cole senhas nem dados de uma empresa.</p>`;
+  const ta = el.querySelector('textarea');
+  const draw = () => {
+    paint(el.querySelector('.ks'), Object.keys(IA).map(x => btn('k', x, { v: x, c: x === k ? 'on' : '' })).join(''));
+    ta.value = `Sou iniciante total em tecnologia e estudo para ser DevOps júnior. Responda em português do Brasil, com palavras simples, e explique cada termo técnico na primeira vez que ele aparecer.
+
+Estou estudando: ${s.ia[0]}.${d.trim() ? `\nMinha dúvida: ${d.trim()}` : ''}
+
+${IA[k](s)}`;
+  };
+  on(el, {
+    k(v) { k = v; draw(); }, d(v) { d = v; draw(); },
+    async copy() {
+      let ok = true;
+      try { await navigator.clipboard.writeText(ta.value); } catch { ta.select(); ok = document.execCommand('copy'); }
+      el.querySelector('.fb').innerHTML = ok ? msg('✅ Copiado. Agora cole na conversa com a IA.', 'ok') : msg('O texto está selecionado. Aperte Ctrl+C para copiar.');
+    },
+  });
+  draw();
+}
+
 function lesson(el, m, i) {
   const s = m.steps[i], key = `${m.id}.${i}`, last = i === m.steps.length - 1, mi = MODS.indexOf(m);
   const next = !last ? `#/${m.id}/${i + 1}` : MODS[mi + 1] ? `#/${MODS[mi + 1].id}/0` : '#/prova';
   el.innerHTML = `<span class="small">${m.ico} ${m.t}</span><div class="steps">${m.steps.map((x, j) => `<button data-a="go" data-v="${j}" aria-label="Lição ${j + 1}: ${esc(x.t)}" title="${esc(x.t)}"></button>`).join('')}</div>
     <h1>${s.t}</h1><div class="txt">${fmt(s.txt)}</div>${s.ana ? `<div class="ana">💡 ${fmt(s.ana)}</div>` : ''}
-    <div class="stage"><div class="missao"></div><div class="w"></div></div><div class="after">${fmt(s.after)}</div>
+    ${s.c ? `<div class="cards">${s.c.map(([e, q, a]) => `<div><h2>${e} ${q}</h2><p>${fmt(a)}</p></div>`).join('')}</div>` : ''}
+    <div class="stage"><div class="missao"></div><div class="w"></div></div><div class="after">${fmt(s.after)}${s.pq ? `<h2>Por que isso acontece?</h2>${fmt(s.pq)}` : ''}${s.fig ? `<div class="fig">${s.fig.map(x => x.length === 1 ? `<b>${x}</b>` : `<span>${x}</span>`).join('')}</div>` : ''}</div>
+    <details class="ia"></details>
     <div class="nav"><a class="btn" style="text-decoration:none" href="${i ? `#/${m.id}/${i - 1}` : '#/'}">← Voltar</a><a class="btn nx" style="text-decoration:none" href="${next}"></a></div>`;
   const draw = () => {
     const ok = S.done[key];
@@ -1364,6 +1635,7 @@ function lesson(el, m, i) {
     el.querySelectorAll('.steps button').forEach((b, j) => { b.className = (S.done[`${m.id}.${j}`] ? 'done ' : '') + (j === i ? 'cur' : ''); });
     const p = document.querySelector('header .bar i'); p.style.width = pct() + '%'; document.querySelector('header .pct').textContent = pct() + '%';
   };
+  ajuda(el.querySelector('.ia'), s);
   on(el.querySelector('.steps'), { go(j) { location.hash = `#/${m.id}/${j}`; } });
   s.w(el.querySelector('.w'), () => { if (!S.done[key]) { S.done[key] = 1; save(); draw(); } });
   draw();

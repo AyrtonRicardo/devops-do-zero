@@ -3,6 +3,13 @@ mod({
   steps: [
     {
       t: 'Sem plugin, sem rede',
+      c: [
+        ['📨', 'O que é um pacote?', 'Um pedacinho de dado que viaja pela rede. Abrir uma página envia e recebe muitos deles.'],
+        ['🔌', 'O que é um plugin?', 'Um complemento que você instala para um programa ganhar uma função. Aqui, a função é a rede.'],
+        ['🤔', 'Por que a rede não vem pronta?', 'Porque cada empresa tem necessidades diferentes. O Kubernetes define as regras, e você escolhe quem faz o trabalho.'],
+      ],
+      pq: 'Sem plugin, ninguém entrega IP aos Pods, e sem IP não há para onde mandar o pacote. O plugin dá um IP a cada Pod e faz os pacotes chegarem às outras máquinas. Por isso o node só fica <code>Ready</code> (pronto) depois que ele é instalado.',
+      ia: ['o que é CNI, para que serve um plugin de rede no Kubernetes e as diferenças entre Flannel, Calico e Cilium', 'dois nodes com um Pod em cada, mostrando um pacote que não chega sem plugin e chega com plugin'],
       txt: `<p>O Kubernetes não traz a rede dos Pods pronta. Ele define um padrão, o [[CNI]], e você instala um <b>plugin</b> que segue esse padrão.</p>`,
       m: 'Tente enviar um pacote sem plugin. Depois, instale um e tente de novo.',
       w(el, done) {
@@ -22,6 +29,13 @@ mod({
     },
     {
       t: 'DNS interno: chamando pelo nome',
+      c: [
+        ['📇', 'O que é DNS?', 'A agenda de contatos da rede. Você procura pelo nome, e ela devolve o IP. É o que acontece também quando você abre um site.'],
+        ['📁', 'O que é um namespace?', 'Uma divisão do cluster, como uma pasta. Dois times podem ter um Service chamado <code>api</code> sem conflito, cada um na sua.'],
+      ],
+      pq: 'Quando você usa um nome curto, o Pod completa com o namespace <b>dele</b>. Procurar <code>pagamento</code> vira <code>pagamento.loja</code>, que não existe, porque esse Service mora em <code>financeiro</code>. Ao escrever <code>pagamento.financeiro</code>, você diz em qual pasta procurar.',
+      fig: ['🍱 Pod pergunta o nome', '→', '📇 CoreDNS', '→', '🏠 IP do Service'],
+      ia: ['como funciona o DNS interno do Kubernetes e por que o nome curto de um Service só funciona no mesmo namespace', 'um Pod perguntando ao CoreDNS por um Service do mesmo namespace e por um de outro namespace'],
       txt: `<p>Ninguém decora IP. Dentro do cluster, o [[CoreDNS]] transforma o nome de um Service no IP dele.</p><p>Você está em um Pod do [[namespace]] <code>loja</code>. Existem dois Services: <code>api</code>, no namespace <code>loja</code>, e <code>pagamento</code>, no namespace <code>financeiro</code>.</p>`,
       m: 'Encontre os dois Services pelo nome.',
       w(el, done) {
@@ -46,6 +60,13 @@ mod({
     },
     {
       t: 'Network Policy: o porteiro',
+      c: [
+        ['⚙️', 'O que é a API aqui?', 'O programa que recebe os pedidos do site e conversa com o banco de dados. O site não precisa falar direto com o banco.'],
+        ['🔐', 'Por que bloquear dentro do cluster?', 'Se um invasor tomar conta de um Pod, ele tenta alcançar os outros. Com menos caminhos abertos, o estrago é menor.'],
+        ['↘️', 'O que é ingress?', 'Entrada: as conexões que chegam ao Pod. As que saem dele se chamam <b>egress</b>.'],
+      ],
+      pq: 'Enquanto nenhuma política escolhe um Pod, ele aceita todo mundo. Basta uma regra de entrada escolher o banco para a lógica se inverter: só passa quem está na lista. E quem barra de verdade é o plugin de rede. O Kubernetes só guarda a regra, e por isso o Flannel sozinho a ignora.',
+      ia: ['o que é uma Network Policy no Kubernetes, por que tudo é liberado por padrão e por que o plugin de rede precisa dar suporte', 'API, site e invasor tentando chegar ao banco de dados, antes e depois da Network Policy'],
       txt: `<p>Por padrão, <b>todo Pod fala com todo Pod</b>. Até um programa invadido consegue chegar ao banco de dados. Uma [[Network Policy]] diz quem pode entrar.</p>`,
       m: 'Deixe só a API chegar ao banco.',
       w(el, done) {
@@ -76,7 +97,9 @@ spec:
       after: 'Quando uma política protege um Pod, só entra o que foi permitido. As permissões se somam. E o plugin precisa dar suporte: troque para Flannel e teste de novo para ver a pegadinha.',
     },
     {
-      t: 'O que ficou?', txt: '', m: 'Acerte as 4 perguntas.',
+      t: 'O que ficou?',
+      ia: ['uma revisão de rede no Kubernetes: CNI, CoreDNS, namespaces e Network Policy', 'o caminho de um pedido do site até o banco, marcando onde entram o DNS, o plugin de rede e a Network Policy'],
+      txt: '', m: 'Acerte as 4 perguntas.',
       w: quiz([
         { q: 'O que um plugin CNI faz?', o: ['Dá IP aos Pods e conecta os Pods entre as máquinas', 'Guarda o estado do cluster', 'Cria as imagens dos containers'], h: 'Sem ele, os Pods ficaram sem IP.', e: 'Exemplos: Calico, Cilium e Flannel.' },
         { q: 'Um Pod do namespace <code>site</code> quer falar com o Service <code>estoque</code>, do namespace <code>loja</code>. Que nome usar?', o: ['estoque.loja', 'estoque', 'loja.estoque'], h: 'Primeiro o nome, depois a "família".', e: 'O nome completo também funciona: estoque.loja.svc.cluster.local.' },
