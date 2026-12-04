@@ -1,0 +1,113 @@
+const COMPS = {
+  api: ['🛎️', 'API Server', 'O balcão de atendimento. Todo pedido passa por ele.', 'Recebe os comandos do kubectl e das outras peças, confere se são permitidos e válidos. É a única peça que conversa com o etcd.'],
+  etcd: ['📒', 'etcd', 'O caderno oficial da empresa.', 'Banco de dados que guarda o estado do cluster: o que você pediu e o que existe. Perder o etcd sem backup é perder a memória do cluster.'],
+  sched: ['🗺️', 'Scheduler', 'Quem decide em qual cozinha cada pedido será feito.', 'Escolhe o node de cada Pod novo, olhando espaço livre e regras. Ele só escolhe; não liga o Pod.'],
+  cm: ['🕵️', 'Controller Manager', 'O supervisor que confere tudo, o tempo todo.', 'Compara o que foi pedido com o que existe e age na diferença. Faltou um Pod? Ele pede a criação de outro.'],
+  kubelet: ['👩‍🍳', 'kubelet', 'A chefe de cada cozinha.', 'Roda em cada node. Recebe os Pods destinados àquela máquina, manda ligar os containers e avisa o API Server como eles estão.'],
+  proxy: ['🚦', 'kube-proxy', 'A placa que aponta o caminho até o prato.', 'Roda em cada node e mantém as regras de rede que levam o tráfego de um Service até os Pods certos.'],
+  run: ['🔥', 'Container runtime', 'O fogão.', 'O programa que de fato liga os containers, como o containerd. O kubelet dá a ordem; ele executa.'],
+};
+function clusterMap({ seen = new Set(), hot = '', off = new Set(), pods = '' } = {}) {
+  const c = k => `<button class="comp ${seen.has(k) ? 'seen' : ''} ${hot === k ? 'hot' : ''} ${off.has(k) ? 'off' : ''}" data-a="comp" data-v="${k}">${COMPS[k][0]} ${COMPS[k][1]}</button>`;
+  return `<div class="cluster"><div class="box"><h3>🏢 Control plane (gerência)</h3>${['api', 'etcd', 'sched', 'cm'].map(c).join('')}</div><div class="box"><h3>🏭 Worker node (cozinha)</h3>${['kubelet', 'run', 'proxy'].map(c).join('')}<div class="pods" style="margin-top:10px">${pods}</div></div></div>`;
+}
+
+mod({
+  id: 'arquitetura', ico: '🏢', t: 'Arquitetura do Kubernetes', d: 'Control plane, worker nodes e quem faz o quê',
+  steps: [
+    {
+      t: 'Conheça a equipe',
+      txt: `<p>Um cluster tem dois tipos de máquina. O [[control plane]] decide. Os [[worker node|worker nodes]] trabalham: é neles que o seu app roda.</p>`,
+      m: 'Clique nas 7 peças para conhecer cada uma.',
+      w(el, done) {
+        const seen = new Set(); let cur = '';
+        const draw = () => paint(el, clusterMap({ seen, hot: cur, pods: pod('🍱 loja') }) + msg(cur ? `<b>${COMPS[cur][0]} ${COMPS[cur][1]}.</b> ${COMPS[cur][2]}<br>${COMPS[cur][3]}` : 'Clique em uma peça.'));
+        on(el, { comp(v) { cur = v; seen.add(v); draw(); if (seen.size === 7) done(); } });
+        draw();
+      },
+      after: 'O control plane são quatro peças: API Server, etcd, Scheduler e Controller Manager. Em cada node ficam o kubelet, o runtime e, na maioria dos clusters, o kube-proxy.',
+    },
+    {
+      t: 'A viagem de um pedido',
+      txt: `<p>Você digita <code>kubectl apply -f deployment.yaml</code>. O que acontece até o Pod ligar?</p>`,
+      m: 'Acompanhe o pedido até o fim.',
+      w(el, done) {
+        const F = [
+          ['api', 'O pedido chega ao <b>API Server</b>, que confere quem é você e se o YAML está certo.'],
+          ['etcd', 'O API Server anota no <b>etcd</b>: "querem 1 cópia da loja".'],
+          ['cm', 'O <b>Controller Manager</b> percebe: pediram 1, existem 0. Pede ao API Server para criar um Pod.'],
+          ['sched', 'O <b>Scheduler</b> vê um Pod sem casa e escolhe um node para ele. Até aqui, o Pod está <code>Pending</code> (esperando).'],
+          ['kubelet', 'O <b>kubelet</b> daquele node vê que o Pod é dele.'],
+          ['run', 'O <b>container runtime</b> baixa a imagem e liga o container.'],
+          ['api', 'O kubelet avisa o <b>API Server</b>: está <code>Running</code> (rodando). O etcd guarda a novidade.'],
+        ];
+        let n = -1;
+        const draw = () => paint(el, `<div class="row">${btn('n', n < 0 ? '▶️ Enviar o pedido' : 'Próximo passo', { c: 'main', off: n >= 6 })}${btn('z', 'Ver de novo', { off: n < 0 })}<span class="small">${n + 1} de 7</span></div><div style="margin-top:14px">${clusterMap({ hot: F[n]?.[0], pods: n < 2 ? '' : n < 5 ? pod('⏳ loja Pending', 'wait', 'w') : pod('🍱 loja Running', '', 'r') })}</div>${msg(n < 0 ? 'O cluster está esperando.' : F[n][1], n === 6 ? 'ok' : '')}`);
+        on(el, { n() { n++; draw(); if (n === 6) done(); }, z() { n = -1; draw(); }, comp() {} });
+        draw();
+      },
+      after: 'Esta é uma das perguntas mais comuns em entrevista. Repare que as peças <b>não falam entre si</b>: todas passam pelo API Server.',
+    },
+    {
+      t: 'Laboratório do caos',
+      txt: `<p>O melhor jeito de entender uma peça é desligá-la. Clique em uma peça para desligar ou religar, e depois teste uma ação.</p>`,
+      m: 'Faça as 3 descobertas.',
+      w(el, done) {
+        const off = new Set(), D = { site: 'O site continua no ar mesmo sem o API Server', pend: 'Um Pod novo fica esperando por falta do Scheduler', crash: 'Um container trava e ninguém religa' }, got = new Set();
+        let m = 'Tudo ligado. Desligue alguma peça.', c = '', pods = pod('🍱 loja');
+        const draw = () => paint(el, `<ul class="todo">${Object.entries(D).map(([k, t]) => `<li class="${got.has(k) ? 'done' : ''}">${got.has(k) ? '✅' : '🔎'} ${t}</li>`).join('')}</ul>${clusterMap({ off, pods })}
+          <div class="row" style="margin-top:14px">${btn('site', '🌐 Cliente abre o site')}${btn('novo', '➕ Criar um Pod novo')}${btn('crash', '💥 Travar um container')}</div>${msg(m, c)}`);
+        const say = (t, k) => { m = t; c = k; };
+        on(el, {
+          comp(v) { off.has(v) ? off.delete(v) : off.add(v); pods = pod('🍱 loja'); say(`${COMPS[v][1]}: ${off.has(v) ? 'desligado' : 'ligado'}. Agora teste uma ação.`, ''); draw(); },
+          site() {
+            pods = pod('🍱 loja');
+            if (off.has('api')) got.add('site');
+            say('✅ O site abriu. ' + (off.has('proxy') ? 'As regras de rede já criadas continuam valendo, mas não serão atualizadas quando os Pods mudarem.' : off.size ? 'Os Pods que já estão rodando não dependem dessa peça para atender.' : 'Tudo normal.'), 'ok');
+            draw(); fin();
+          },
+          novo() {
+            const w = pod('🍱 loja') + pod('⏳ novo Pending', 'wait', 'w'), only = pod('🍱 loja');
+            if (off.has('api')) { pods = only; say('❌ O kubectl nem conectou: o balcão está fechado.', 'bad'); }
+            else if (off.has('etcd')) { pods = only; say('❌ O API Server recebeu, mas não tem onde anotar.', 'bad'); }
+            else if (off.has('cm')) { pods = only; say('❌ O pedido foi anotado, mas ninguém percebeu que falta um Pod.', 'bad'); }
+            else if (off.has('sched')) { pods = w; got.add('pend'); say('⏳ O Pod foi criado, mas está Pending: ninguém escolheu um node para ele.', 'bad'); }
+            else if (off.has('kubelet')) { pods = w; say('⏳ O Pod está Pending: não há kubelet para mandar ligar.', 'bad'); }
+            else if (off.has('run')) { pods = w; say('⏳ O kubelet deu a ordem, mas o fogão está apagado.', 'bad'); }
+            else { pods = only + pod('🍱 novo'); say('✅ Pod novo rodando.' + (off.has('proxy') ? ' Só que, sem o kube-proxy, o Service ainda não sabe mandar clientes para ele.' : ''), 'ok'); }
+            draw(); fin();
+          },
+          crash() {
+            if (off.has('kubelet') || off.has('run')) { pods = pod('💥 loja', 'dead'); got.add('crash'); say('❌ O container continua caído. Quem religa é o kubelet, usando o runtime.', 'bad'); }
+            else { pods = pod('🍱 loja', '', 'l2'); say('✅ O kubelet religou o container.' + (off.has('api') ? ' E fez isso sem precisar do API Server.' : ''), 'ok'); }
+            draw(); fin();
+          },
+        });
+        const fin = () => { if (got.size === 3) done(); };
+        draw();
+      },
+      after: 'Se o control plane cai, <b>o que já roda continua rodando</b>. O que para são as mudanças: criar, mover e substituir Pods.',
+    },
+    {
+      t: 'Quem faz o quê?', txt: '', m: 'Ligue cada tarefa à peça responsável.',
+      w: match([
+        ['Guarda o estado do cluster', 'etcd', 'é o caderno oficial.'],
+        ['Escolhe o node de um Pod novo', 'Scheduler', 'escolhe, mas não liga.'],
+        ['Percebe que faltam Pods e pede mais', 'Controller Manager', 'compara o pedido com a realidade.'],
+        ['Recebe os comandos do kubectl', 'API Server', 'todo mundo passa por ele.'],
+        ['Cuida dos Pods dentro de um node', 'kubelet', 'existe um em cada node.'],
+        ['Mantém as regras que levam o Service até os Pods', 'kube-proxy', 'também fica em cada node.'],
+      ], ['API Server', 'etcd', 'Scheduler', 'Controller Manager', 'kubelet', 'kube-proxy']),
+      after: 'Se você consegue explicar essas seis peças com suas palavras, já responde bem a boa parte das perguntas de arquitetura.',
+    },
+    {
+      t: 'O que ficou?', txt: '', m: 'Acerte as 3 perguntas.',
+      w: quiz([
+        { q: 'O API Server caiu. O que acontece com o site, que já estava no ar?', o: ['Continua atendendo', 'Cai na mesma hora', 'Volta para a versão anterior'], h: 'Você testou isso no laboratório do caos.', e: 'Só não dá para fazer mudanças no cluster até ele voltar.' },
+        { q: 'Qual peça conversa diretamente com o etcd?', o: ['API Server', 'kubelet', 'Scheduler'], h: 'Só uma peça tem acesso ao caderno.', e: 'As outras leem e escrevem por meio do API Server.' },
+        { q: 'De qual peça você precisa ter backup para recuperar o estado do cluster?', o: ['etcd', 'kube-proxy', 'Scheduler'], h: 'Onde ficam as anotações?', e: 'As outras peças podem ser recriadas; os dados do etcd, não.' },
+      ]),
+      after: 'Módulo concluído. Próxima parada: como os Pods conversam.',
+    },
+  ],
+});

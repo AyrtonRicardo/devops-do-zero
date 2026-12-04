@@ -1,0 +1,1395 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevOps do Zero</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥟</text></svg>">
+<!-- Arquivo gerado por build.mjs. Edite os arquivos em src/. -->
+<style>
+:root {
+  --bg: #eef3fb;
+  --card: #ffffff;
+  --soft: #e3ebf8;
+  --line: #c5d2e8;
+  --ink: #12233f;
+  --muted: #51627e;
+  --blue: #1b4fb8;
+  --blue-ink: #ffffff;
+  --yellow: #ffc933;
+  --yellow-ink: #2b2000;
+  --ok: #167a4a;
+  --ok-bg: #d9f3e4;
+  --bad: #b9282f;
+  --bad-bg: #fde2e2;
+  --warn-bg: #fff1c9;
+  --v1: #2f6fdb;
+  --v2: #d9822b;
+  --term: #0e1a2e;
+  --term-ink: #d8e5fb;
+  --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+  --sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1626;
+    --card: #152238;
+    --soft: #1d2e4a;
+    --line: #34496b;
+    --ink: #e8effb;
+    --muted: #a4b5d0;
+    --blue: #7fabff;
+    --blue-ink: #0b1830;
+    --ok: #62d397;
+    --ok-bg: #143a2a;
+    --bad: #ff8f8f;
+    --bad-bg: #45202a;
+    --warn-bg: #43371a;
+    --v1: #6b9df5;
+    --v2: #f0a350;
+    --term: #070d18;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 var(--sans); }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .5; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+h1, h2, h3 { line-height: 1.2; margin: 0; text-wrap: balance; }
+code { font-family: var(--mono); font-size: .88em; background: var(--soft); padding: .1em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+
+/* toldo da barraca */
+.toldo { height: 16px; background: repeating-linear-gradient(90deg, #1b4fb8 0 28px, #ffc933 28px 56px); }
+header { display: flex; align-items: center; gap: 14px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+header .logo { font-weight: 800; font-size: 1.1rem; border: 0; background: none; padding: 4px 0; white-space: nowrap; }
+header .bar { flex: 1; max-width: 280px; margin-left: auto; }
+header .pct { font-size: .85rem; color: var(--muted); white-space: nowrap; }
+.bar { height: 10px; background: var(--soft); border-radius: 9px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--ok); transition: width .4s; }
+
+main { max-width: 940px; margin: 0 auto; padding: 28px 16px 90px; }
+.lead { font-size: 1.12rem; max-width: 62ch; }
+.btn { border: 2px solid var(--blue); background: var(--card); color: var(--blue); font-weight: 650; border-radius: 10px; padding: 8px 16px; min-height: 44px; }
+.btn:hover:not(:disabled) { background: var(--soft); }
+.btn.main { background: var(--blue); color: var(--blue-ink); }
+.btn.main:hover:not(:disabled) { background: var(--blue); filter: brightness(1.1); }
+.btn.bad { border-color: var(--bad); color: var(--bad); }
+.btn.on, .btn.on:hover:not(:disabled) { background: var(--yellow); border-color: var(--yellow); color: var(--yellow-ink); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.small { font-size: .88rem; color: var(--muted); }
+
+/* inicio */
+.mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; margin: 24px 0; }
+.mod { text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 6px; align-content: start; }
+.mod:hover { border-color: var(--blue); }
+.mod .ico { font-size: 2rem; line-height: 1; }
+.mod b { font-size: 1.08rem; }
+.mod .bar { margin-top: 6px; }
+
+/* passo */
+.steps { display: flex; gap: 6px; margin: 14px 0 22px; }
+.steps button { flex: 1; height: 12px; min-width: 12px; padding: 0; border: 0; border-radius: 6px; background: var(--line); }
+.steps button.done { background: var(--ok); }
+.steps button.cur { background: var(--yellow); box-shadow: 0 0 0 2px var(--ink); }
+.txt { max-width: 66ch; }
+.txt p { margin: .7em 0; }
+.ana { background: var(--warn-bg); border-radius: 12px; padding: 12px 16px; margin: 14px 0; max-width: 66ch; }
+.stage { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin: 20px 0; }
+.missao { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px dashed var(--line); }
+.missao.ok { color: var(--ok); }
+.after { display: none; background: var(--ok-bg); border-radius: 12px; padding: 12px 16px; max-width: 66ch; }
+.after.show { display: block; }
+.nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 24px; }
+.msg { min-height: 1.6em; margin: 14px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--soft); }
+.msg.ok { background: var(--ok-bg); }
+.msg.bad { background: var(--bad-bg); }
+.g { border: 0; background: none; padding: 0; border-bottom: 2px dotted var(--blue); color: inherit; font-weight: 600; }
+#pop { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); width: min(520px, calc(100vw - 32px)); background: var(--ink); color: var(--bg); border-radius: 14px; padding: 14px 18px; z-index: 50; box-shadow: 0 8px 30px #0006; }
+#pop[hidden] { display: none; }
+
+/* pecas visuais */
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.box { border: 2px solid var(--line); border-radius: 12px; padding: 12px; background: var(--bg); min-width: 0; }
+.box.ok { border-color: var(--ok); }
+.box.bad { border-color: var(--bad); }
+.box.off { opacity: .45; border-style: dashed; }
+.box.hot { border-color: var(--yellow); box-shadow: 0 0 0 3px var(--yellow); }
+.box h3 { font-size: 1rem; margin-bottom: 8px; }
+.pods { display: flex; flex-wrap: wrap; gap: 8px; min-height: 46px; }
+.pod { display: inline-flex; align-items: center; border: 0; border-radius: 10px; background: var(--v1); color: #fff; font: 600 .8rem var(--mono); padding: 8px 10px; min-height: 40px; animation: pop .3s; }
+@media (prefers-color-scheme: dark) { .pod { color: #0b1830; } }
+.pod.v2 { background: var(--v2); color: #201000; }
+.pod.dead { background: var(--bad-bg); color: var(--bad); text-decoration: line-through; }
+.pod.wait { background: none; border: 2px dashed var(--muted); color: var(--muted); }
+.pod.ds { background: var(--yellow); color: var(--yellow-ink); }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } }
+.layer { padding: 9px 12px; border-radius: 8px; background: var(--soft); border: 1px solid var(--line); margin-top: 6px; font: .85rem var(--mono); animation: pop .3s; overflow-wrap: anywhere; }
+.layer.top { background: var(--yellow); color: var(--yellow-ink); }
+.meter { height: 18px; border-radius: 9px; background: var(--soft); overflow: hidden; margin: 8px 0; }
+.meter > i { display: block; height: 100%; background: var(--ok); transition: width .3s; }
+.meter.bad > i { background: var(--bad); }
+.num { font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+pre { background: var(--term); color: var(--term-ink); border-radius: 10px; padding: 12px 14px; font: .86rem/1.55 var(--mono); overflow-x: auto; margin: 10px 0; white-space: pre; }
+pre select { background: #223553; color: #fff; border: 1px solid #6b86b3; border-radius: 6px; padding: 2px 4px; font: inherit; }
+select, input[type=text] { background: var(--card); border: 2px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 44px; max-width: 100%; }
+pre select { min-height: 0; }
+input[type=range] { width: 100%; accent-color: var(--blue); min-height: 32px; }
+label.tg { display: inline-flex; gap: 8px; align-items: center; padding: 8px 12px; border: 2px solid var(--line); border-radius: 10px; min-height: 44px; background: var(--card); }
+label.tg input { width: 20px; height: 20px; accent-color: var(--blue); }
+
+/* terminal */
+.term { background: var(--term); color: var(--term-ink); border-radius: 12px; padding: 14px; font: .88rem/1.5 var(--mono); }
+.term .out { max-height: 300px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.term .out b { color: #ffd45c; font-weight: 600; }
+.term form { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.term input { flex: 1; min-width: 0; background: #1b2c49; color: #fff; border: 1px solid #43608f; font: inherit; }
+.todo { margin: 0 0 12px; padding: 0; list-style: none; }
+.todo li { padding: 3px 0; }
+.todo li.done { color: var(--ok); }
+
+/* cluster */
+.cluster { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; }
+.cluster .comp { display: block; width: 100%; text-align: left; margin-top: 8px; border: 2px solid var(--line); background: var(--card); border-radius: 10px; padding: 8px 10px; min-height: 44px; transition: box-shadow .2s, border-color .2s; }
+.cluster .comp.seen { border-color: var(--ok); }
+.cluster .comp.hot { border-color: var(--yellow); box-shadow: 0 0 0 3px var(--yellow); }
+.cluster .comp.off { opacity: .45; border-style: dashed; text-decoration: line-through; }
+
+/* quiz */
+.q { margin: 0 0 24px; }
+.q > b { display: block; margin-bottom: 8px; max-width: 66ch; }
+.opt { display: block; width: 100%; text-align: left; border: 2px solid var(--line); background: var(--bg); border-radius: 10px; padding: 10px 14px; margin-top: 8px; min-height: 44px; }
+.opt:hover:not(:disabled) { border-color: var(--blue); }
+.opt:disabled { opacity: 1; }
+.opt.sel { border-color: var(--blue); background: var(--soft); }
+.opt.ok { border-color: var(--ok); background: var(--ok-bg); }
+.opt.bad { border-color: var(--bad); background: var(--bad-bg); }
+.match { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.match.ok { color: var(--ok); }
+details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin: 10px 0; }
+summary { font-weight: 650; cursor: pointer; }
+
+@media (max-width: 620px) {
+  body { font-size: 16px; }
+  header { padding: 10px 14px; }
+  .cluster { grid-template-columns: 1fr; }
+  .match { grid-template-columns: 1fr; }
+  .stage { padding: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+.trk { display: grid; grid-template-columns: minmax(90px, auto) 1fr minmax(90px, auto); gap: 10px; align-items: center; margin: 10px 0; font-weight: 600; }
+.trk span:last-child { text-align: right; }
+.road { position: relative; height: 22px; border-bottom: 3px dotted var(--line); }
+.road i { position: absolute; left: 0; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); }
+.road.ok i { left: calc(100% - 16px); background: var(--ok); animation: go 1s; }
+.road.no i { left: 45%; background: var(--bad); animation: half .7s; }
+.road.no::after { content: "✋"; position: absolute; left: calc(45% + 22px); top: -4px; }
+@keyframes go { from { left: 0; background: var(--muted); } }
+@keyframes half { from { left: 0; background: var(--muted); } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="pop" role="status" hidden></div>
+<script>
+'use strict';
+// ---------- estado salvo no navegador ----------
+const KEY = 'devops-do-zero';
+let S = { done: {}, best: null };
+try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+const MODS = [];
+const mod = m => MODS.push(m);
+
+// ---------- temporizadores: todos param ao trocar de tela ----------
+let timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const every = (fn, ms) => timers.push(setInterval(fn, ms));
+const stopTimers = () => { timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = []; };
+
+// ---------- utilidades ----------
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const rid = (n = 5) => Array.from({ length: n }, () => pick('bcdfghjklmnpqrstvwxz2456789')).join('');
+const btn = (a, label, o = {}) => `<button class="btn ${o.c || ''}" data-a="${a}" ${o.v !== undefined ? `data-v="${o.v}"` : ''} ${o.off ? 'disabled' : ''}>${label}</button>`;
+const msg = (t, c = '') => `<p class="msg ${c}" aria-live="polite">${t}</p>`;
+const pod = (label, c = '', k = '') => `<span class="pod ${c}" data-k="${k || label}">${label}</span>`;
+const meter = (pct, bad) => `<div class="meter ${bad ? 'bad' : ''}"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>`;
+
+// [[termo]] ou [[termo|texto]] vira um botão que explica a palavra
+const fmt = s => s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, k, t) => `<button class="g" data-g="${k}">${t || k}</button>`);
+
+// Redesenha sem perder o foco do teclado e sem repetir a animação do que já estava na tela
+function paint(el, html) {
+  const f = el.contains(document.activeElement) ? document.activeElement.dataset : null;
+  const old = new Set([...el.querySelectorAll('[data-k]')].map(x => x.dataset.k));
+  el.innerHTML = html;
+  el.querySelectorAll('[data-k]').forEach(x => { if (old.has(x.dataset.k)) x.style.animation = 'none'; });
+  if (f && f.a) [...el.querySelectorAll('[data-a]')].find(x => x.dataset.a === f.a && x.dataset.v === f.v)?.focus({ preventScroll: true });
+}
+
+// Liga botões, seletores e controles com data-a às suas ações
+function on(el, acts) {
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button[data-a]');
+    if (b && !b.disabled) acts[b.dataset.a]?.(b.dataset.v, b);
+  });
+  el.addEventListener('input', e => {
+    const t = e.target;
+    if (t.dataset.a) acts[t.dataset.a]?.(t.type === 'checkbox' ? t.checked : t.value, t);
+  });
+}
+
+// Pacote que viaja de um ponto a outro; se bloqueado, para no meio
+const track = (a, b, st) => `<div class="trk"><span>${a}</span><div class="road ${st || ''}"><i></i></div><span>${b}</span></div>`;
+
+// ---------- perguntas com dica e nova tentativa; a primeira opção é a certa ----------
+const quiz = qs => (el, done) => {
+  let left = qs.length;
+  el.innerHTML = qs.map((q, i) => `<div class="q" data-i="${i}"><b>${i + 1}. ${q.q}</b>${shuffle(q.o.map((t, j) => `<button class="opt" data-a="o" data-v="${j}">${t}</button>`)).join('')}<div></div></div>`).join('');
+  on(el, {
+    o(v, b) {
+      const box = b.closest('.q'), q = qs[box.dataset.i], out = box.lastElementChild;
+      if (v === '0') {
+        b.classList.add('ok');
+        box.querySelectorAll('.opt').forEach(x => x.disabled = true);
+        out.innerHTML = msg('✅ ' + q.e, 'ok');
+        if (!--left) done();
+      } else {
+        b.classList.add('bad'); b.disabled = true;
+        out.innerHTML = msg('Ainda não. Dica: ' + q.h, 'bad');
+      }
+    },
+  });
+};
+
+// ---------- ligar descrição à resposta ----------
+const match = (rows, opts) => (el, done) => {
+  const ok = new Set();
+  el.innerHTML = shuffle(rows.map((r, i) => `<div class="match"><label for="m${i}">${r[0]}</label><select id="m${i}" data-a="m"><option value="">Escolha…</option>${opts.map(o => `<option>${o}</option>`).join('')}</select></div>`)).join('') + '<div class="fb"></div>';
+  on(el, {
+    m(v, s) {
+      if (!v) return;
+      const i = +s.id.slice(1), r = rows[i];
+      const fb = el.querySelector('.fb');
+      if (v === r[1]) {
+        ok.add(i); s.disabled = true; s.closest('.match').classList.add('ok');
+        fb.innerHTML = msg(`✅ <b>${r[1]}</b>: ${r[2]}`, 'ok');
+        if (ok.size === rows.length) done();
+      } else fb.innerHTML = msg(`Não é <b>${esc(v)}</b>. Leia a frase de novo e tente outra opção.`, 'bad');
+    },
+  });
+};
+
+// ---------- YAML com lacunas: {{n}} vira um seletor ----------
+const yaml = (tpl, blanks, good) => (el, done) => {
+  el.innerHTML = `<pre>${esc(tpl).replace(/\{\{(\d)\}\}/g, (_, i) => `<select data-a="s" aria-label="Lacuna ${+i + 1}" data-i="${i}"><option value="">?</option>${blanks[i].o.map(o => `<option>${o}</option>`).join('')}</select>`)}</pre>${btn('go', 'Aplicar no cluster', { c: 'main' })}<div class="fb"></div>`;
+  on(el, {
+    go() {
+      const fb = el.querySelector('.fb');
+      const bad = [...el.querySelectorAll('select')].find(s => s.value !== blanks[s.dataset.i].a);
+      if (bad) fb.innerHTML = msg(bad.value ? blanks[bad.dataset.i].h : 'Ainda tem lacuna com "?". Preencha todas.', 'bad');
+      else { fb.innerHTML = good; done(); }
+    },
+  });
+};
+
+// ---------- terminal de mentira ----------
+const term = make => (el, done) => {
+  const t = make(), did = new Set(), hist = []; let hi = 0;
+  el.innerHTML = `<div class="grid2"><div><ul class="todo"></ul>${btn('hint', '💡 Mostrar o comando')}<div class="fb"></div></div><div class="view"></div></div>
+    <div class="term" style="margin-top:14px"><div class="out" tabindex="0" aria-label="Saída do terminal">Digite um comando e aperte Enter. Nada aqui afeta o seu computador.\n</div>
+    <form><span>$</span><input type="text" aria-label="Comando" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"><button class="btn on">Enter</button></form></div>`;
+  const out = el.querySelector('.out'), inp = el.querySelector('input');
+  const cur = () => t.tasks.findIndex((_, i) => !did.has(i));
+  const draw = () => {
+    const c = cur();
+    el.querySelector('.todo').innerHTML = t.tasks.map((k, i) => `<li class="${did.has(i) ? 'done' : ''}">${did.has(i) ? '✅' : i === c ? '👉' : '▫️'} ${i === c ? `<b>${k.t}</b>` : k.t}</li>`).join('');
+    paint(el.querySelector('.view'), t.view());
+  };
+  on(el, { hint() { const c = cur(); el.querySelector('.fb').innerHTML = msg(c < 0 ? 'Você já fez tudo. Explore à vontade.' : `Digite: <code>${esc(t.tasks[c].c)}</code>`); } });
+  inp.onkeydown = e => {
+    if (e.key === 'ArrowUp' && hi > 0) { inp.value = hist[--hi]; e.preventDefault(); }
+    if (e.key === 'ArrowDown' && hi < hist.length) { inp.value = hist[++hi] || ''; e.preventDefault(); }
+  };
+  el.querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    const cmd = inp.value.trim().replace(/\s+/g, ' '); inp.value = '';
+    if (!cmd) return;
+    hist.push(cmd); hi = hist.length;
+    const r = cmd === 'clear' ? (out.innerHTML = '', '') : t.run(cmd);
+    if (cmd !== 'clear') out.innerHTML += `<b>$ ${esc(cmd)}</b>\n${esc(r)}\n`;
+    out.scrollTop = out.scrollHeight;
+    const c = cur();
+    if (c >= 0 && t.tasks[c].ok(cmd, r)) { did.add(c); el.querySelector('.fb').innerHTML = ''; if (cur() < 0) done(); }
+    draw();
+  };
+  draw();
+};
+
+// ---------- glossário ----------
+const G = {
+  'DevOps': 'Jeito de trabalhar que aproxima quem cria o programa de quem mantém ele no ar, com muita coisa automatizada.',
+  'servidor': 'Um computador que fica ligado o tempo todo para atender outras pessoas ou programas.',
+  'deploy': 'Colocar uma versão do programa no ar, para os clientes usarem.',
+  'rollback': 'Voltar para a versão anterior quando a nova dá problema.',
+  'container': 'Um pacote em execução com o programa e tudo que ele precisa. Funciona igual em qualquer máquina com Docker.',
+  'Docker': 'Ferramenta que cria e roda containers.',
+  'imagem': 'O molde pronto de onde saem os containers. Não muda depois de criada.',
+  'Dockerfile': 'Arquivo de texto com a receita para montar uma imagem.',
+  'camada': 'Cada pedaço da imagem, criado por uma linha do Dockerfile. O Docker reaproveita as que não mudaram.',
+  'máquina virtual': 'Um computador completo simulado dentro de outro, com sistema operacional próprio. Também chamada de VM.',
+  'porta': 'Um número que identifica uma "entrada" no computador. Cada programa atende em uma porta.',
+  'volume': 'Espaço para guardar dados fora do container, que continua existindo quando ele é apagado.',
+  'registry': 'Depósito online de imagens, como o Docker Hub.',
+  'terminal': 'Janela onde você controla o computador digitando comandos.',
+  'log': 'O diário do programa: mensagens que ele escreve enquanto funciona.',
+  'Kubernetes': 'Sistema que cuida de muitos containers em várias máquinas. Apelido: K8s.',
+  'cluster': 'O conjunto de máquinas que o Kubernetes administra como se fosse uma coisa só.',
+  'node': 'Uma máquina do cluster. Em português, "nó".',
+  'control plane': 'A parte do cluster que toma as decisões. É a gerência.',
+  'worker node': 'Máquina do cluster onde os seus programas rodam de verdade.',
+  'Pod': 'A menor unidade do Kubernetes: um embrulho com um container dentro (às vezes mais de um).',
+  'Deployment': 'Objeto que diz quantas cópias do seu app devem existir e mantém esse número.',
+  'réplica': 'Uma cópia igual do mesmo Pod.',
+  'Service': 'Endereço fixo que distribui os pedidos entre os Pods, mesmo quando eles são trocados.',
+  'YAML': 'Formato de texto usado para descrever o que você quer no Kubernetes. Os espaços no começo da linha importam.',
+  'label': 'Etiqueta colada em um objeto, como app=loja. Serve para encontrar e agrupar Pods.',
+  'kubectl': 'Programa de terminal para conversar com o Kubernetes.',
+  'namespace': 'Uma divisão dentro do cluster, como uma pasta, para separar times ou ambientes.',
+  'IP': 'O número que identifica uma máquina ou um Pod na rede.',
+  'DNS': 'A agenda de contatos da rede: recebe um nome e devolve o IP.',
+  'CoreDNS': 'O programa que faz o papel de DNS dentro do Kubernetes.',
+  'CNI': 'Padrão dos plugins de rede do Kubernetes. São eles que dão IP aos Pods e conectam as máquinas.',
+  'Network Policy': 'Regra que diz quem pode conversar com um Pod.',
+  'DaemonSet': 'Objeto que garante um Pod em cada node.',
+  'StorageClass': 'Um tipo de disco disponível no cluster, com o nome do programa que sabe criá-lo.',
+  'PVC': 'PersistentVolumeClaim. É o pedido de disco: "preciso de 10 GB do tipo rápido".',
+  'PV': 'PersistentVolume. É o disco de verdade, entregue para atender o pedido.',
+  'HPA': 'Horizontal Pod Autoscaler. Muda a quantidade de Pods.',
+  'VPA': 'Vertical Pod Autoscaler. Muda o tamanho (CPU e memória) de cada Pod.',
+  'Cluster Autoscaler': 'Muda a quantidade de nodes do cluster.',
+};
+
+// Simuladores pequenos dos comandos docker e kubectl
+const table = rows => rows.map(r => r.map((c, i) => i === r.length - 1 ? c : String(c).padEnd(Math.max(...rows.map(x => String(x[i]).length)) + 3)).join('')).join('\n');
+
+function dockerSim() {
+  const s = { imgs: [], cs: [] };
+  s.run = cmd => {
+    const a = cmd.split(' ');
+    if (a[0] === 'ls') return 'Dockerfile   package.json   server.js';
+    if (a[0] === 'cat' && a[1] === 'Dockerfile') return 'FROM node:22-alpine\nWORKDIR /app\nCOPY package.json .\nRUN npm install\nCOPY . .\nCMD ["node", "server.js"]';
+    if (a[0] !== 'docker') return `${a[0]}: comando não encontrado neste treino. Os comandos aqui começam com "docker".`;
+    const find = n => s.cs.find(c => c.name === n || c.id === n);
+    const none = n => n ? `Error: No such container: ${n}` : 'Faltou dizer o nome do container.';
+    switch (a[1]) {
+      case 'build': {
+        const i = a.indexOf('-t');
+        if (a.at(-1) !== '.') return 'ERROR: faltou o ponto no final. Ele quer dizer "use os arquivos desta pasta".';
+        if (i < 0 || a[i + 1] === '.') return 'Faltou dar um nome à imagem com -t nome:versão.';
+        const [n, t = 'latest'] = a[i + 1].split(':');
+        s.imgs = s.imgs.filter(x => x.n !== n || x.t !== t).concat({ n, t, id: rid(12) });
+        return `[1/5] FROM node:22-alpine\n[2/5] WORKDIR /app\n[3/5] COPY package.json .\n[4/5] RUN npm install\n[5/5] COPY . .\n=> imagem pronta: ${n}:${t}`;
+      }
+      case 'images': return table([['REPOSITORY', 'TAG', 'IMAGE ID'], ...s.imgs.map(x => [x.n, x.t, x.id])]);
+      case 'run': {
+        let d = false, port = '', name = '', img = '';
+        for (let i = 2; i < a.length; i++) {
+          if (a[i] === '-d') d = true;
+          else if (a[i] === '-p') port = a[++i] || '';
+          else if (a[i] === '--name') name = a[++i] || '';
+          else if (a[i] === '-v') i++;
+          else if (!img) img = a[i];
+        }
+        if (!img) return 'Faltou dizer qual imagem usar, no final do comando.';
+        const [n, t = 'latest'] = img.split(':');
+        if (!s.imgs.some(x => x.n === n && x.t === t)) return `Unable to find image '${n}:${t}' locally\nConfira o nome e a versão com: docker images`;
+        name ||= 'pastel_' + rid(4);
+        if (find(name)) return `Error: Conflict. O nome "${name}" já está em uso.\nPara apagar o antigo e tentar de novo: docker rm -f ${name}`;
+        if (port && s.cs.some(c => c.up && c.port.split(':')[0] === port.split(':')[0])) return 'Error: port is already allocated (essa porta já está ocupada).\nVeja quem está usando com docker ps e apague com docker rm -f NOME';
+        s.cs.push({ id: rid(12), name, img, port, up: true, d });
+        return d ? s.cs.at(-1).id : 'Loja aberta na porta 3000\n(Sem -d, o terminal de verdade ficaria preso aqui mostrando os logs.)';
+      }
+      case 'ps': return table([['CONTAINER ID', 'IMAGE', 'STATUS', 'PORTS', 'NAMES'], ...s.cs.filter(c => c.up || a.includes('-a')).map(c => [c.id, c.img, c.up ? 'Up 5 seconds' : 'Exited (0)', c.up && c.port ? c.port.replace(':', '->') + '/tcp' : '-', c.name])]);
+      case 'logs': return find(a[2]) ? 'Loja aberta na porta 3000\nPedido recebido: 2 pastéis de queijo' : none(a[2]);
+      case 'stop': case 'start': { const c = find(a[2]); if (!c) return none(a[2]); c.up = a[1] === 'start'; return a[2]; }
+      case 'rm': {
+        const f = a.includes('-f'), n = a.slice(2).find(x => x !== '-f'), c = find(n);
+        if (!c) return none(n);
+        if (c.up && !f) return `Error: o container "${n}" está rodando. Pare antes com: docker stop ${n}`;
+        s.cs = s.cs.filter(x => x !== c); return n;
+      }
+      default: return 'Aqui funcionam: docker build, images, run, ps, logs, stop, start e rm.';
+    }
+  };
+  s.view = () => `<div class="box"><h3>📦 Imagens</h3><div class="pods">${s.imgs.map(x => pod(`${esc(x.n)}:${esc(x.t)}`, 'ds', x.id)).join('') || '<span class="small">nenhuma ainda</span>'}</div></div>
+    <div class="box" style="margin-top:10px"><h3>🍱 Containers</h3><div class="pods">${s.cs.map(c => pod(`${esc(c.name)} ${c.up ? '● ligado' : '○ parado'}`, c.up ? '' : 'wait', c.id + c.up)).join('') || '<span class="small">nenhum ainda</span>'}</div></div>`;
+  return s;
+}
+
+function kubeSim(deployed) {
+  const REAL = ['pastelapp:1.0', 'pastelapp:2.0'];
+  const s = { dep: null, pods: [], hist: [] };
+  const hash = {}, h = img => hash[img] ||= rid(9);
+  const mk = img => ({ n: `loja-${h(img)}-${rid()}`, img, ok: REAL.includes(img) });
+  const fill = () => {
+    const good = s.pods.filter(p => p.ok);
+    while (good.length < s.dep.n) { const p = mk(s.dep.stable); s.pods.push(p); good.push(p); }
+    good.slice(s.dep.n).forEach(p => s.pods.splice(s.pods.indexOf(p), 1));
+  };
+  // Imagem boa troca todos os Pods; imagem ruim cria só um Pod novo, que trava, e os antigos seguem no ar
+  const roll = img => {
+    s.dep.img = img;
+    if (REAL.includes(img)) { if (s.dep.stable !== img) s.pods = []; else s.pods = s.pods.filter(p => p.ok); s.dep.stable = img; fill(); }
+    else s.pods = s.pods.filter(p => p.ok).concat(mk(img));
+  };
+  const create = () => { s.dep = { n: 3, img: REAL[0], stable: REAL[0] }; fill(); };
+  if (deployed) create();
+  s.run = cmd => {
+    const a = cmd.split(' ');
+    if (a[0] === 'ls') return 'deployment.yaml';
+    if (a[0] === 'cat' && a[1] === 'deployment.yaml') return 'kind: Deployment\nmetadata:\n  name: loja\nspec:\n  replicas: 3\n  ... (o mesmo arquivo da lição anterior)';
+    if (a[0] !== 'kubectl') return `${a[0]}: comando não encontrado neste treino. Os comandos aqui começam com "kubectl".`;
+    const isDep = x => x === 'deployment/loja' || x === 'deploy/loja';
+    const noDep = 'Error from server (NotFound): deployments.apps "loja" not found';
+    const find = n => s.pods.find(p => p.n === (n || '').replace(/^pod\//, ''));
+    const noPod = n => n ? `Error from server (NotFound): pods "${n}" not found` : 'Faltou o nome do Pod. Copie de: kubectl get pods';
+    const v = a[1], r = a[2] || '';
+    if (v === 'get') {
+      if (/^nodes?$/.test(r)) return table([['NAME', 'STATUS', 'ROLES'], ['gerencia', 'Ready', 'control-plane'], ['cozinha-1', 'Ready', '<none>'], ['cozinha-2', 'Ready', '<none>']]);
+      if (/^(pods?|po)$/.test(r)) return s.pods.length ? table([['NAME', 'READY', 'STATUS'], ...s.pods.map(p => [p.n, p.ok ? '1/1' : '0/1', p.ok ? 'Running' : 'ImagePullBackOff'])]) : 'No resources found in default namespace.';
+      if (/^(deployments?|deploy)$/.test(r)) return s.dep ? table([['NAME', 'READY'], ['loja', `${s.pods.filter(p => p.ok).length}/${s.dep.n}`]]) : 'No resources found in default namespace.';
+      return 'Aqui funcionam: kubectl get nodes, get pods e get deployments.';
+    }
+    if (v === 'apply') {
+      if (r !== '-f' || a[3] !== 'deployment.yaml') return 'error: use -f e o nome do arquivo: kubectl apply -f deployment.yaml';
+      if (s.dep) return 'deployment.apps/loja unchanged';
+      create(); return 'deployment.apps/loja created';
+    }
+    if (v === 'scale') {
+      const n = +(cmd.match(/--replicas[= ](\d+)/) || [])[1];
+      if (!s.dep) return noDep;
+      if (!(isDep(r) || (/^deploy(ment)?$/.test(r) && a[3] === 'loja')) || Number.isNaN(n)) return 'error: o formato é kubectl scale deployment loja --replicas=5';
+      if (n > 12) return 'Neste treino, use até 12 réplicas.';
+      s.dep.n = n; fill(); return 'deployment.apps/loja scaled';
+    }
+    if (v === 'delete' && /^pods?$/.test(r)) {
+      const p = find(a[3]); if (!p) return noPod(a[3]);
+      s.pods.splice(s.pods.indexOf(p), 1);
+      if (p.ok) fill(); else s.pods.push(mk(p.img));
+      return `pod "${p.n}" deleted`;
+    }
+    if (v === 'logs') { const p = find(r); return p ? (p.ok ? 'Loja aberta na porta 3000' : 'Error: o container ainda não iniciou') : noPod(r); }
+    if (v === 'describe' && /^pods?$/.test(r)) {
+      const p = find(a[3]); if (!p) return noPod(a[3]);
+      return `Name:    ${p.n}\nImage:   ${p.img}\nStatus:  ${p.ok ? 'Running' : 'Pending'}\nEvents:\n  ${p.ok ? 'Normal   Started   Started container loja' : `Warning  Failed    Failed to pull image "${p.img}": not found`}`;
+    }
+    if (v === 'set' && r === 'image') {
+      const img = (a[4] || '').match(/^loja=(.+)$/)?.[1];
+      if (!s.dep) return noDep;
+      if (!isDep(a[3]) || !img) return 'error: o formato é kubectl set image deployment/loja loja=pastelapp:2.0';
+      if (img !== s.dep.img) { s.hist.push(s.dep.img); roll(img); }
+      return 'deployment.apps/loja image updated';
+    }
+    if (v === 'rollout') {
+      if (!s.dep || !(isDep(a[3]) || a[4] === 'loja')) return s.dep ? 'error: o formato é kubectl rollout status deployment/loja' : noDep;
+      if (r === 'status') return s.dep.img === s.dep.stable ? 'deployment "loja" successfully rolled out' : 'Waiting for deployment "loja" rollout to finish: 1 out of 3 new replicas have been updated...\n(No terminal de verdade, aperte Ctrl+C para sair.)';
+      if (r === 'undo') { const p = s.hist.pop(); if (!p) return 'error: no rollout history found for deployment "loja"'; roll(p); return 'deployment.apps/loja rolled back'; }
+    }
+    return 'Aqui funcionam: kubectl get, apply, scale, delete pod, describe pod, logs, set image e rollout (status ou undo).';
+  };
+  s.view = () => `<div class="box"><h3>☸️ Deployment loja ${s.dep ? `(quer ${s.dep.n})` : ''}</h3><div class="pods">${s.pods.map(p => pod(p.n.slice(-5) + (p.ok ? '' : ' ⚠️'), !p.ok ? 'dead' : p.img.endsWith('2.0') ? 'v2' : '', p.n)).join('') || '<span class="small">nenhum Pod ainda</span>'}</div><p class="small">${s.dep ? `No ar: ${s.dep.stable}` : 'O cluster está vazio.'}</p></div>`;
+  return s;
+}
+
+mod({
+  id: 'docker', ico: '🍱', t: 'Docker do zero', d: 'O que é um container e como rodar o primeiro',
+  steps: [
+    {
+      t: '"Mas na minha máquina funciona!"',
+      txt: `<p>Você acabou de entrar como júnior de [[DevOps]] na <b>PastelApp</b>, um app de entrega de pastel. No primeiro dia, a Bia, que programa o app, reclama: no notebook dela tudo funciona, mas no [[servidor]] não.</p><p>O motivo: cada máquina tem programas e versões diferentes instalados.</p>`,
+      m: 'Rode o app direto nas máquinas. Depois, rode dentro de um container.',
+      w(el, done) {
+        const ms = [['💻', 'Notebook da Bia', 'tem Node 22', 1], ['🗄️', 'Servidor da loja', 'tem Node 14 (antigo)', 0], ['🖥️', 'Máquina de testes', 'não tem Node', 0]];
+        let mode = ''; const seen = new Set();
+        const draw = () => paint(el, `<div class="row">${btn('r', '▶️ Rodar direto', { v: 'direto' })}${btn('r', '🍱 Rodar em um container', { v: 'box', c: 'main' })}</div>
+          <div class="grid3" style="margin-top:14px">${ms.map(([i, n, d, ok]) => { const w = mode === 'box' || ok; return `<div class="box ${mode ? (w ? 'ok' : 'bad') : ''}"><div style="font-size:2.2rem">${i}</div><h3>${n}</h3><span class="small">${d}</span><p>${!mode ? '⏸️ parado' : w ? '✅ Loja no ar' : '❌ Erro: versão errada ou faltando'}</p>${mode === 'box' ? '<div class="layer top">🍱 app + Node 22</div>' : ''}</div>`; }).join('')}</div>`);
+        on(el, { r(v) { mode = v; seen.add(v); draw(); if (seen.size === 2) done(); } });
+        draw();
+      },
+      after: 'O [[container]] leva o app <b>junto com tudo que ele precisa</b>. Por isso roda igual nas três máquinas. Elas só precisam ter o [[Docker]].',
+      ana: 'Pense em uma <b>marmita</b>: a comida já vai pronta, com talher e tudo. Não importa a cozinha de quem recebe.',
+    },
+    {
+      t: 'Container ou máquina virtual?',
+      txt: `<p>Antes dos containers, era comum separar os programas com uma [[máquina virtual]]: um computador inteiro simulado, com sistema operacional próprio. Funciona, mas pesa.</p><p>Containers <b>compartilham</b> o núcleo do sistema da máquina onde estão.</p>`,
+      m: 'Coloque 6 apps em cada lado e veja qual servidor lota primeiro.',
+      w(el, done) {
+        let n = 0;
+        const draw = () => {
+          const side = (t, gb, ico) => { const fit = Math.min(n, Math.floor(8 / gb)), full = n > fit; return `<div class="box ${full ? 'bad' : ''}"><h3>${t}</h3>${meter(fit * gb / 8 * 100, full)}<span class="small">${(fit * gb).toFixed(1).replace('.', ',')} de 8 GB de memória</span><div class="pods" style="margin-top:8px">${Array.from({ length: n }, (_, i) => i < fit ? pod(ico, '', t + i) : pod('não coube', 'dead', t + i)).join('')}</div></div>`; };
+          paint(el, `<div class="row">${btn('add', '+1 app em cada lado', { c: 'main', off: n >= 8 })}${btn('zero', 'Recomeçar')}</div><div class="grid2" style="margin-top:14px">${side('Máquinas virtuais', 2.5, '🧱 sistema + app')}${side('Containers', .5, '🍱 app')}</div><p class="small">Números ilustrativos.</p>`);
+        };
+        on(el, { add() { n++; draw(); if (n >= 6) done(); }, zero() { n = 0; draw(); } });
+        draw();
+      },
+      after: 'Como não carrega um sistema inteiro, o container gasta menos memória e liga em segundos. A máquina virtual isola mais, então as duas ainda são usadas, muitas vezes juntas.',
+    },
+    {
+      t: 'A imagem é montada em camadas',
+      txt: `<p>Um container nasce de uma [[imagem]]. A imagem é montada seguindo uma receita, o [[Dockerfile]]. Cada linha da receita é um passo.</p>`,
+      m: 'Monte a imagem linha por linha e ligue 2 containers com ela.',
+      w(el, done) {
+        const L = [['FROM node:22-alpine', 'Começa de uma base pequena que já tem o Node'], ['WORKDIR /app', 'Entra na pasta /app'], ['COPY package.json .', 'Copia a lista de ingredientes'], ['RUN npm install', 'Instala os ingredientes'], ['COPY . .', 'Copia o código do app'], ['CMD ["node", "server.js"]', 'Anota o que ligar quando o container começar']];
+        let n = 0, c = 0;
+        const draw = () => paint(el, `<div class="row">${btn('b', n < 6 ? `🔨 Executar a linha ${n + 1}` : 'Imagem pronta ✅', { c: n < 6 ? 'main' : '', off: n > 5 })}${btn('r', '▶️ Ligar um container', { c: n > 5 ? 'main' : '', off: n < 6 || c > 5 })}</div>
+          <div class="grid2" style="margin-top:14px"><div class="box"><h3>📦 Imagem pastelapp:1.0</h3>${L.slice(0, n).map((l, i) => `<div class="layer ${i === n - 1 ? 'top' : ''}" data-k="l${i}">${esc(l[0])}</div>`).reverse().join('') || '<span class="small">vazia</span>'}</div>
+          <div class="box"><h3>🍱 Containers ligados</h3><div class="pods">${Array.from({ length: c }, (_, i) => pod('loja-' + (i + 1))).join('') || '<span class="small">nenhum ainda</span>'}</div></div></div>
+          ${msg(c ? `Containers feitos com esta imagem: ${c}. Ela continua intacta.` : n ? L[n - 1][1] + '.' : 'A imagem começa vazia.')}`);
+        on(el, { b() { n++; draw(); }, r() { c++; draw(); if (c >= 2) done(); } });
+        draw();
+      },
+      after: '<b>Imagem</b> é o molde. <b>Container</b> é o que sai do molde e está funcionando. Um molde faz quantos containers você quiser.',
+    },
+    {
+      t: 'A ordem das linhas importa',
+      txt: `<p>O Docker guarda cada [[camada]] pronta. Se uma linha muda, ele refaz <b>dela para baixo</b>. Como o código muda todo dia e os ingredientes quase nunca, copiamos o código por último.</p>`,
+      m: 'Clique nas linhas na ordem certa para montar o Dockerfile.',
+      w(el, done) {
+        const L = ['FROM node:22-alpine', 'WORKDIR /app', 'COPY package.json .', 'RUN npm install', 'COPY . .', 'CMD ["node", "server.js"]'];
+        const H = ['Toda receita começa pela base.', 'Antes de copiar qualquer coisa, escolha a pasta onde vai trabalhar.', 'Para instalar os ingredientes, o Docker precisa primeiro da lista deles.', 'A lista já está lá. Agora instale o que ela pede.', 'Com tudo instalado, falta copiar o código.', 'Por último, diga o que ligar.'];
+        const mix = shuffle(L); let n = 0, m = 'Qual linha vem primeiro?', c = '';
+        const draw = () => paint(el, `<div class="row">${mix.map(l => btn('p', `<code>${esc(l)}</code>`, { v: L.indexOf(l), off: L.indexOf(l) < n })).join('')}</div><pre>${esc(L.slice(0, n).join('\n')) || '# seu Dockerfile aparece aqui'}</pre>${msg(m, c)}`);
+        on(el, { p(v) { if (+v === n) { n++; m = n < 6 ? 'Isso. E agora?' : 'Dockerfile pronto.'; c = 'ok'; } else { m = 'Ainda não. Dica: ' + H[n]; c = 'bad'; } draw(); if (n === 6) done(); } });
+        draw();
+      },
+      after: 'Agora, quando a Bia mudar só o código, o Docker pula o <code>npm install</code> e a montagem fica bem mais rápida. Isso se chama <b>cache de camadas</b>.',
+    },
+    {
+      t: 'Abrindo uma porta para o container',
+      txt: `<p>O container é fechado. O app atende na [[porta]] <b>3000</b>, mas do lado de dentro. Para chegar nele, ligamos uma porta do seu computador a uma porta do container.</p><p>O navegador vai abrir <code>http://localhost:8080</code>. <code>localhost</code> quer dizer "este computador".</p>`,
+      m: 'Escolha as duas portas para a loja abrir no navegador.',
+      w(el, done) {
+        let h = '3000', c = '80', st = '', m = 'Escolha as portas e teste.';
+        const sel = (a, v, o, l) => `<label><span class="small">${l}</span><br><select data-a="${a}">${o.map(x => `<option ${x === v ? 'selected' : ''}>${x}</option>`).join('')}</select></label>`;
+        const draw = () => paint(el, `<div class="row">${sel('h', h, ['3000', '5000', '8080'], 'Porta do computador')}<b>→</b>${sel('c', c, ['80', '3000', '8080'], 'Porta do container')}${btn('t', '🌐 Abrir localhost:8080', { c: 'main' })}</div>
+          <pre>docker run -p ${h}:${c} pastelapp:1.0</pre>${track('🌐 Navegador', '🍱 Loja (3000)', st)}${msg(m, st === 'ok' ? 'ok' : st ? 'bad' : '')}`);
+        const ch = k => v => { if (k === 'h') h = v; else c = v; st = ''; m = 'Teste de novo.'; draw(); };
+        on(el, { h: ch('h'), c: ch('c'), t() {
+          if (h !== '8080') { st = 'no'; m = `O navegador bateu na porta 8080, mas você abriu a ${h}. Ninguém atendeu.`; }
+          else if (c !== '3000') { st = 'no'; m = `O pedido entrou no container pela porta ${c}, mas o app atende na 3000.`; }
+          else { st = 'ok'; m = '🥟 Loja aberta!'; done(); }
+          draw();
+        } });
+        draw();
+      },
+      after: 'A regra é sempre <code>-p computador:container</code>. Quem está <b>fora</b> vem primeiro.',
+    },
+    {
+      t: 'Onde os dados ficam guardados',
+      txt: `<p>Container é descartável: apagar e criar outro é normal. Só que tudo que foi gravado <b>dentro</b> dele vai junto para o lixo. Para guardar de verdade, usamos um [[volume]].</p>`,
+      m: 'Anote alguns pedidos e depois troque os containers por novos.',
+      w(el, done) {
+        let a = 0, b = 0, g = 1, m = 'As duas lojas estão sem pedidos.';
+        const draw = () => paint(el, `<div class="row">${btn('p', '📝 Anotar um pedido', { c: 'main' })}${btn('x', '♻️ Trocar os containers', { c: 'bad', off: !b })}</div><div class="grid2" style="margin-top:14px">
+          <div class="box"><h3>Sem volume</h3><div class="pods">${pod(`🍱 ${a} pedido(s) dentro`, '', 'a' + g)}</div></div>
+          <div class="box"><h3>Com volume</h3><div class="pods">${pod('🍱 loja', '', 'b' + g)}<span class="pod ds" data-k="vol">💾 ${b} pedido(s) no volume</span></div></div></div>${msg(m)}`);
+        on(el, { p() { a++; b++; m = 'Pedido anotado nas duas lojas.'; draw(); }, x() { g++; m = `Containers novos. Pedidos que sobraram sem volume: 0. Com volume: ${b}.`; a = 0; draw(); done(); } });
+        draw();
+      },
+      after: 'Guarde esta ideia. No Kubernetes o problema é o mesmo, e a solução se chama PVC. Você vai ver mais para frente.',
+    },
+    {
+      t: 'Levando a imagem até o servidor',
+      txt: `<p>A imagem está no notebook da Bia. Para chegar ao servidor, ela passa por um [[registry]], que é um depósito de imagens na internet.</p>`,
+      m: 'Leve a imagem até o servidor e ligue a loja.',
+      w(el, done) {
+        let n = 0, m = 'A imagem só existe no notebook.', c = '';
+        const C = [['push', '⬆️ docker push', 'Imagem enviada para o registry.'], ['pull', '⬇️ docker pull', 'O servidor baixou a imagem.'], ['run', '▶️ docker run', '🥟 Loja no ar no servidor!']];
+        const E = { pull: 'O registry está vazio. Alguém precisa enviar a imagem primeiro.', run: 'O servidor ainda não tem essa imagem.' };
+        const img = pod('📦 pastelapp', 'ds', 'i');
+        const draw = () => paint(el, `<div class="row">${C.map((x, i) => btn('c', x[1], { v: i, off: i < n })).join('')}</div><div class="grid3" style="margin-top:14px">
+          <div class="box"><h3>💻 Notebook da Bia</h3><div class="pods">${img}</div></div><div class="box"><h3>☁️ Registry</h3><div class="pods">${n > 0 ? img : ''}</div></div><div class="box ${n > 2 ? 'ok' : ''}"><h3>🗄️ Servidor</h3><div class="pods">${n > 1 ? img : ''}${n > 2 ? pod('🍱 loja') : ''}</div></div></div>${msg(m, c)}`);
+        on(el, { c(v) { if (+v === n) { m = C[n][2]; c = 'ok'; n++; } else { m = E[C[v][0]]; c = 'bad'; } draw(); if (n === 3) done(); } });
+        draw();
+      },
+      after: '<b>push</b> envia, <b>pull</b> baixa. O registry mais conhecido é o Docker Hub. Na prática, o <code>docker run</code> faz o pull sozinho quando falta a imagem.',
+    },
+    {
+      t: 'Sua vez no terminal',
+      txt: `<p>No trabalho, você vai usar o Docker pelo [[terminal]]. Este é de mentira, então pode errar sem medo. O painel mostra o efeito de cada comando.</p>`,
+      m: 'Complete a lista de tarefas.',
+      w: term(() => {
+        const s = dockerSim(), loja = () => s.cs.find(c => c.name === 'loja');
+        return { run: s.run, view: s.view, tasks: [
+          { t: 'Monte a imagem pastelapp:1.0', c: 'docker build -t pastelapp:1.0 .', ok: () => s.imgs.some(i => i.n === 'pastelapp' && i.t === '1.0') },
+          { t: 'Liste as imagens', c: 'docker images', ok: c => c === 'docker images' },
+          { t: 'Ligue um container chamado loja, em segundo plano (-d), com a porta 8080 ligada à 3000', c: 'docker run -d -p 8080:3000 --name loja pastelapp:1.0', ok: () => loja()?.d && loja().up && loja().port === '8080:3000' },
+          { t: 'Veja os containers ligados', c: 'docker ps', ok: c => /^docker ps/.test(c) },
+          { t: 'Leia o log da loja', c: 'docker logs loja', ok: c => c === 'docker logs loja' },
+          { t: 'Pare a loja', c: 'docker stop loja', ok: () => !loja()?.up },
+          { t: 'Veja todos os containers, até os parados', c: 'docker ps -a', ok: c => c === 'docker ps -a' },
+          { t: 'Apague o container', c: 'docker rm loja', ok: () => !loja() },
+        ] };
+      }),
+      after: 'Você acabou de fazer o ciclo completo: montar, ligar, observar, parar e apagar. Esses comandos cobrem boa parte do dia a dia.',
+    },
+    {
+      t: 'O que ficou?',
+      txt: '<p>Sem pressa. Errou, aparece uma dica e você tenta de novo.</p>',
+      m: 'Acerte as 4 perguntas.',
+      w: quiz([
+        { q: 'Qual é a diferença entre imagem e container?', o: ['A imagem é o molde; o container é o molde em funcionamento', 'A imagem roda no servidor; o container roda no notebook', 'São dois nomes para a mesma coisa'], h: 'Lembre que você ligou dois containers com uma imagem só.', e: 'Uma imagem pode gerar vários containers.' },
+        { q: 'O app atende na porta 80 do container. Você quer abrir em localhost:9000. Qual opção usar?', o: ['-p 9000:80', '-p 80:9000', '-p 80:80'], h: 'Quem está fora vem primeiro.', e: 'Computador à esquerda, container à direita.' },
+        { q: 'Você apagou o container do banco de dados e os dados sumiram. O que faltou?', o: ['Um volume', 'Uma porta', 'Um registry'], h: 'Os dados precisavam morar fora do container.', e: 'O volume continua existindo depois que o container é apagado.' },
+        { q: 'Por que um container costuma ser mais leve que uma máquina virtual?', o: ['Porque usa o núcleo do sistema da máquina, sem carregar um sistema inteiro', 'Porque o código do app é comprimido', 'Porque ele não usa memória'], h: 'Pense no que cada app carregava no exercício de memória.', e: 'A máquina virtual leva um sistema operacional completo; o container não.' },
+      ]),
+      after: 'Módulo concluído. Agora imagine cuidar de 50 containers em 10 servidores. É para isso que existe o Kubernetes.',
+    },
+  ],
+});
+
+mod({
+  id: 'k8s', ico: '☸️', t: 'Por que Kubernetes?', d: 'Pods, Deployments, Services e o primeiro YAML',
+  steps: [
+    {
+      t: 'O plantão da madrugada',
+      txt: `<p>A PastelApp cresceu e agora tem 5 containers. Às vezes um deles trava. Hoje o plantão é seu: quando um cair, clique nele para religar.</p>`,
+      m: 'Faça o plantão por 12 segundos. Depois, entregue o trabalho ao Kubernetes.',
+      w(el, done) {
+        let up = Array(5).fill(true), t = 0, k8s = false, live = false, lost = 0, played = false, m = 'Pronto para começar?';
+        const draw = () => paint(el, `<div class="row">${btn('go', '🌙 Começar meu plantão', { c: played ? '' : 'main', off: live })}${btn('k', '☸️ Deixar com o Kubernetes', { c: played ? 'main' : '', off: live || !played })}</div>
+          <div class="pods" style="margin:16px 0">${up.map((u, i) => `<button class="pod ${u ? '' : 'dead'}" data-a="fix" data-v="${i}" data-k="p${i}${u}" aria-label="container ${i + 1} ${u ? 'ligado' : 'caído, clique para religar'}">${u ? '🍱 ligado' : '💥 caiu'}</button>`).join('')}</div>${live ? meter(t / 24 * 100) : ''}${msg(m)}`);
+        const start = k => {
+          k8s = k; live = true; t = 0; lost = 0; up = Array(5).fill(true); m = k ? 'O Kubernetes está de olho.' : 'Fique de olho!'; draw();
+          const id = setInterval(() => {
+            t++; lost += up.filter(u => !u).length;
+            if (k8s) up = up.map(() => true);
+            if (t % 2 || !k8s) if (Math.random() < .6) up[Math.floor(Math.random() * 5)] = false;
+            if (t >= 24) {
+              clearInterval(id); live = false; up = Array(5).fill(true);
+              m = k ? `Ninguém precisou acordar. Tempo fora do ar, somando tudo: ${(lost / 2).toFixed(1).replace('.', ',')} s.` : `Fim do plantão. Tempo fora do ar, somando tudo: ${(lost / 2).toFixed(1).replace('.', ',')} s. Imagine fazer isso toda noite.`;
+              if (k) done(); else played = true;
+            }
+            draw();
+          }, 500);
+          timers.push(id);
+        };
+        on(el, { go: () => start(false), k: () => start(true), fix(v) { if (live && !k8s) { up[v] = true; draw(); } } });
+        draw();
+      },
+      after: 'O [[Kubernetes]] compara o tempo todo <b>o que você pediu</b> com <b>o que existe</b>, e corrige a diferença. Essa é a ideia mais importante do curso.',
+    },
+    {
+      t: 'Pod e Deployment',
+      txt: `<p>No Kubernetes, o container vai dentro de um [[Pod]]. E você quase nunca cria Pods na mão: cria um [[Deployment]] e diz quantas cópias quer. Cada cópia se chama [[réplica]].</p>`,
+      m: 'Clique em um Pod para apagá-lo. Depois, peça 5 réplicas.',
+      w(el, done) {
+        let want = 3, pods = [rid(), rid(), rid()], killed = false, five = false, m = 'Tudo certo: você pediu 3 e existem 3.';
+        const draw = () => paint(el, `<div class="row"><b>Réplicas que eu quero:</b>${btn('n', '−', { v: -1, off: want < 1 })}<span class="num">${want}</span>${btn('n', '+', { v: 1, off: want > 7 })}<span class="small">existem agora: ${pods.length}</span></div>
+          <div class="pods" style="margin:16px 0">${pods.map(p => `<button class="pod" data-a="x" data-v="${p}" data-k="${p}" aria-label="Apagar Pod loja-${p}">🍱 loja-${p}</button>`).join('')}</div>${msg(m)}`);
+        const fix = () => later(() => {
+          if (pods.length === want) return;
+          if (pods.length < want) pods.push(rid()); else pods.pop();
+          m = pods.length === want ? `Pronto: você pediu ${want} e existem ${pods.length}.` : 'Corrigindo a diferença…';
+          if (want === 5 && pods.length === 5) five = true;
+          draw(); if (killed && five) done(); fix();
+        }, 700);
+        on(el, { n(v) { want += +v; m = `Você pediu ${want}, mas existem ${pods.length}.`; draw(); fix(); }, x(v) { pods = pods.filter(p => p !== v); killed = true; m = `loja-${v} morreu. Faltam Pods.`; draw(); fix(); } });
+        draw();
+      },
+      after: 'Repare no nome: o Pod novo é <b>outro Pod</b>, e não o antigo que voltou. Pods são descartáveis.',
+    },
+    {
+      t: 'Service: o endereço que não muda',
+      txt: `<p>Cada Pod ganha um [[IP]], que é o endereço dele na rede. Quando o Pod é trocado, o IP muda. Quem anotou o antigo fica batendo em porta vazia.</p><p>O [[Service]] resolve: um endereço fixo que encaminha para os Pods que existem agora.</p>`,
+      m: 'Troque os Pods e tente fazer pedido dos dois jeitos.',
+      w(el, done) {
+        const ip = () => '10.0.1.' + (10 + Math.floor(Math.random() * 240)), first = ip();
+        let ips = [first, ip(), ip()], st = '', to = '', m = `Você anotou em um papel o IP ${first}.`, a = false, b = false;
+        const draw = () => paint(el, `<div class="row">${btn('x', '♻️ Trocar os Pods', { c: 'bad' })}${btn('d', '📝 Pedir no IP anotado')}${btn('s', '🛎️ Pedir pelo Service', { c: 'main' })}</div>
+          <div class="pods" style="margin:16px 0">${ips.map(i => pod('🍱 ' + i, '', i)).join('')}</div>${track('🙋 Cliente', to || '…', st)}${msg(m, st === 'ok' ? 'ok' : st ? 'bad' : '')}`);
+        const chk = () => { if (a && b) done(); };
+        on(el, {
+          x() { ips = []; while (ips.length < 3) { const n = ip(); if (n !== first && !ips.includes(n)) ips.push(n); } st = ''; to = ''; m = 'Pods novos, IPs novos.'; draw(); },
+          d() { const ok = ips.includes(first); to = first; st = ok ? 'ok' : 'no'; m = ok ? 'Funcionou, por enquanto. Troque os Pods e tente de novo.' : 'Ninguém mora mais nesse IP.'; a ||= !ok; draw(); chk(); },
+          s() { to = pick(ips); st = 'ok'; m = `O Service "loja" encaminhou para ${to}.`; b ||= !ips.includes(first); draw(); chk(); },
+        });
+        draw();
+      },
+      after: 'O Service encontra os Pods pela [[label]], uma etiqueta como <code>app: loja</code>. Pod novo com a mesma etiqueta entra na lista sozinho.',
+      ana: 'É como o <b>número de telefone da pastelaria</b>: muda quem atende, mas o número é o mesmo.',
+    },
+    {
+      t: 'Seu primeiro YAML',
+      txt: `<p>Para pedir algo ao Kubernetes, você escreve um arquivo [[YAML]]. Ele descreve <b>o resultado</b> que você quer, e o Kubernetes decide como chegar lá.</p>`,
+      m: 'Peça 3 cópias da imagem pastelapp:1.0.',
+      w: yaml(`apiVersion: apps/v1
+kind: {{0}}
+metadata:
+  name: loja
+spec:
+  replicas: {{1}}
+  selector:
+    matchLabels:
+      app: loja
+  template:
+    metadata:
+      labels:
+        app: {{2}}
+    spec:
+      containers:
+        - name: loja
+          image: {{3}}`, [
+        { o: ['Pod', 'Deployment', 'Service'], a: 'Deployment', h: 'O <code>kind</code> é o tipo do objeto. Qual deles cuida da quantidade de cópias?' },
+        { o: ['1', '3', '10'], a: '3', h: 'Confira <code>replicas</code>: a missão pede 3 cópias.' },
+        { o: ['pizza', 'loja', 'banco'], a: 'loja', h: 'O Deployment procura Pods com a etiqueta <code>app: loja</code>, em <code>matchLabels</code>. A etiqueta do Pod precisa ser igual.' },
+        { o: ['pastelapp:1.0', 'loja', 'docker'], a: 'pastelapp:1.0', h: 'Em <code>image</code> vai o nome da imagem e a versão.' },
+      ], `<div class="pods" style="margin-top:14px">${pod('🍱 loja-1')}${pod('🍱 loja-2')}${pod('🍱 loja-3')}</div>` + msg('deployment.apps/loja created', 'ok')),
+      after: 'Não precisa decorar. No trabalho, todo mundo copia de um exemplo e ajusta. O que importa é <b>ler e entender</b>.',
+    },
+    {
+      t: 'Conversando com o cluster',
+      txt: `<p>O [[kubectl]] é o programa que leva seus pedidos ao [[cluster]], que é o conjunto de máquinas do Kubernetes.</p>`,
+      m: 'Complete a lista de tarefas.',
+      w: term(() => {
+        const s = kubeSim(false);
+        return { run: s.run, view: s.view, tasks: [
+          { t: 'Veja as máquinas do cluster', c: 'kubectl get nodes', ok: c => /^kubectl get nodes?$/.test(c) },
+          { t: 'Aplique o arquivo deployment.yaml', c: 'kubectl apply -f deployment.yaml', ok: () => s.dep },
+          { t: 'Liste os Pods', c: 'kubectl get pods', ok: c => /^kubectl get (pods?|po)$/.test(c) },
+          { t: 'Apague um dos Pods pelo nome', get c() { return s.pods[0] ? `kubectl delete pod ${s.pods[0].n}` : 'kubectl scale deployment loja --replicas=3'; }, ok: (c, r) => / deleted$/.test(r) },
+          { t: 'Liste de novo: ainda são 3?', c: 'kubectl get pods', ok: c => /^kubectl get (pods?|po)$/.test(c) },
+          { t: 'Aumente para 5 réplicas', c: 'kubectl scale deployment loja --replicas=5', ok: () => s.dep?.n === 5 },
+        ] };
+      }),
+      after: 'Você apagou um Pod e o Deployment colocou outro no lugar. É o plantão automático em ação.',
+    },
+    {
+      t: 'O que ficou?', txt: '', m: 'Acerte as 3 perguntas.',
+      w: quiz([
+        { q: 'Você pediu 4 réplicas e um Pod morreu. O que acontece?', o: ['O Kubernetes cria um Pod novo para voltar a 4', 'Ficam 3 até alguém perceber', 'O Deployment inteiro é reiniciado'], h: 'Ele compara o que você pediu com o que existe.', e: 'O novo Pod tem outro nome e outro IP.' },
+        { q: 'Por que não anotar o IP de um Pod?', o: ['Porque ele muda quando o Pod é trocado', 'Porque é secreto', 'Porque Pods não têm IP'], h: 'Lembre do papel com o IP antigo.', e: 'Por isso usamos um Service.' },
+        { q: 'Como um Service sabe para quais Pods encaminhar?', o: ['Pelas labels (etiquetas) dos Pods', 'Pela ordem de criação', 'Pelo nome da imagem'], h: 'Ele procura algo como app: loja.', e: 'O campo do Service que faz isso se chama selector.' },
+      ]),
+      after: 'Você já sabe usar. No próximo módulo, vamos abrir o capô e ver quem faz cada coisa.',
+    },
+  ],
+});
+
+const COMPS = {
+  api: ['🛎️', 'API Server', 'O balcão de atendimento. Todo pedido passa por ele.', 'Recebe os comandos do kubectl e das outras peças, confere se são permitidos e válidos. É a única peça que conversa com o etcd.'],
+  etcd: ['📒', 'etcd', 'O caderno oficial da empresa.', 'Banco de dados que guarda o estado do cluster: o que você pediu e o que existe. Perder o etcd sem backup é perder a memória do cluster.'],
+  sched: ['🗺️', 'Scheduler', 'Quem decide em qual cozinha cada pedido será feito.', 'Escolhe o node de cada Pod novo, olhando espaço livre e regras. Ele só escolhe; não liga o Pod.'],
+  cm: ['🕵️', 'Controller Manager', 'O supervisor que confere tudo, o tempo todo.', 'Compara o que foi pedido com o que existe e age na diferença. Faltou um Pod? Ele pede a criação de outro.'],
+  kubelet: ['👩‍🍳', 'kubelet', 'A chefe de cada cozinha.', 'Roda em cada node. Recebe os Pods destinados àquela máquina, manda ligar os containers e avisa o API Server como eles estão.'],
+  proxy: ['🚦', 'kube-proxy', 'A placa que aponta o caminho até o prato.', 'Roda em cada node e mantém as regras de rede que levam o tráfego de um Service até os Pods certos.'],
+  run: ['🔥', 'Container runtime', 'O fogão.', 'O programa que de fato liga os containers, como o containerd. O kubelet dá a ordem; ele executa.'],
+};
+function clusterMap({ seen = new Set(), hot = '', off = new Set(), pods = '' } = {}) {
+  const c = k => `<button class="comp ${seen.has(k) ? 'seen' : ''} ${hot === k ? 'hot' : ''} ${off.has(k) ? 'off' : ''}" data-a="comp" data-v="${k}">${COMPS[k][0]} ${COMPS[k][1]}</button>`;
+  return `<div class="cluster"><div class="box"><h3>🏢 Control plane (gerência)</h3>${['api', 'etcd', 'sched', 'cm'].map(c).join('')}</div><div class="box"><h3>🏭 Worker node (cozinha)</h3>${['kubelet', 'run', 'proxy'].map(c).join('')}<div class="pods" style="margin-top:10px">${pods}</div></div></div>`;
+}
+
+mod({
+  id: 'arquitetura', ico: '🏢', t: 'Arquitetura do Kubernetes', d: 'Control plane, worker nodes e quem faz o quê',
+  steps: [
+    {
+      t: 'Conheça a equipe',
+      txt: `<p>Um cluster tem dois tipos de máquina. O [[control plane]] decide. Os [[worker node|worker nodes]] trabalham: é neles que o seu app roda.</p>`,
+      m: 'Clique nas 7 peças para conhecer cada uma.',
+      w(el, done) {
+        const seen = new Set(); let cur = '';
+        const draw = () => paint(el, clusterMap({ seen, hot: cur, pods: pod('🍱 loja') }) + msg(cur ? `<b>${COMPS[cur][0]} ${COMPS[cur][1]}.</b> ${COMPS[cur][2]}<br>${COMPS[cur][3]}` : 'Clique em uma peça.'));
+        on(el, { comp(v) { cur = v; seen.add(v); draw(); if (seen.size === 7) done(); } });
+        draw();
+      },
+      after: 'O control plane são quatro peças: API Server, etcd, Scheduler e Controller Manager. Em cada node ficam o kubelet, o runtime e, na maioria dos clusters, o kube-proxy.',
+    },
+    {
+      t: 'A viagem de um pedido',
+      txt: `<p>Você digita <code>kubectl apply -f deployment.yaml</code>. O que acontece até o Pod ligar?</p>`,
+      m: 'Acompanhe o pedido até o fim.',
+      w(el, done) {
+        const F = [
+          ['api', 'O pedido chega ao <b>API Server</b>, que confere quem é você e se o YAML está certo.'],
+          ['etcd', 'O API Server anota no <b>etcd</b>: "querem 1 cópia da loja".'],
+          ['cm', 'O <b>Controller Manager</b> percebe: pediram 1, existem 0. Pede ao API Server para criar um Pod.'],
+          ['sched', 'O <b>Scheduler</b> vê um Pod sem casa e escolhe um node para ele. Até aqui, o Pod está <code>Pending</code> (esperando).'],
+          ['kubelet', 'O <b>kubelet</b> daquele node vê que o Pod é dele.'],
+          ['run', 'O <b>container runtime</b> baixa a imagem e liga o container.'],
+          ['api', 'O kubelet avisa o <b>API Server</b>: está <code>Running</code> (rodando). O etcd guarda a novidade.'],
+        ];
+        let n = -1;
+        const draw = () => paint(el, `<div class="row">${btn('n', n < 0 ? '▶️ Enviar o pedido' : 'Próximo passo', { c: 'main', off: n >= 6 })}${btn('z', 'Ver de novo', { off: n < 0 })}<span class="small">${n + 1} de 7</span></div><div style="margin-top:14px">${clusterMap({ hot: F[n]?.[0], pods: n < 2 ? '' : n < 5 ? pod('⏳ loja Pending', 'wait', 'w') : pod('🍱 loja Running', '', 'r') })}</div>${msg(n < 0 ? 'O cluster está esperando.' : F[n][1], n === 6 ? 'ok' : '')}`);
+        on(el, { n() { n++; draw(); if (n === 6) done(); }, z() { n = -1; draw(); }, comp() {} });
+        draw();
+      },
+      after: 'Esta é uma das perguntas mais comuns em entrevista. Repare que as peças <b>não falam entre si</b>: todas passam pelo API Server.',
+    },
+    {
+      t: 'Laboratório do caos',
+      txt: `<p>O melhor jeito de entender uma peça é desligá-la. Clique em uma peça para desligar ou religar, e depois teste uma ação.</p>`,
+      m: 'Faça as 3 descobertas.',
+      w(el, done) {
+        const off = new Set(), D = { site: 'O site continua no ar mesmo sem o API Server', pend: 'Um Pod novo fica esperando por falta do Scheduler', crash: 'Um container trava e ninguém religa' }, got = new Set();
+        let m = 'Tudo ligado. Desligue alguma peça.', c = '', pods = pod('🍱 loja');
+        const draw = () => paint(el, `<ul class="todo">${Object.entries(D).map(([k, t]) => `<li class="${got.has(k) ? 'done' : ''}">${got.has(k) ? '✅' : '🔎'} ${t}</li>`).join('')}</ul>${clusterMap({ off, pods })}
+          <div class="row" style="margin-top:14px">${btn('site', '🌐 Cliente abre o site')}${btn('novo', '➕ Criar um Pod novo')}${btn('crash', '💥 Travar um container')}</div>${msg(m, c)}`);
+        const say = (t, k) => { m = t; c = k; };
+        on(el, {
+          comp(v) { off.has(v) ? off.delete(v) : off.add(v); pods = pod('🍱 loja'); say(`${COMPS[v][1]}: ${off.has(v) ? 'desligado' : 'ligado'}. Agora teste uma ação.`, ''); draw(); },
+          site() {
+            pods = pod('🍱 loja');
+            if (off.has('api')) got.add('site');
+            say('✅ O site abriu. ' + (off.has('proxy') ? 'As regras de rede já criadas continuam valendo, mas não serão atualizadas quando os Pods mudarem.' : off.size ? 'Os Pods que já estão rodando não dependem dessa peça para atender.' : 'Tudo normal.'), 'ok');
+            draw(); fin();
+          },
+          novo() {
+            const w = pod('🍱 loja') + pod('⏳ novo Pending', 'wait', 'w'), only = pod('🍱 loja');
+            if (off.has('api')) { pods = only; say('❌ O kubectl nem conectou: o balcão está fechado.', 'bad'); }
+            else if (off.has('etcd')) { pods = only; say('❌ O API Server recebeu, mas não tem onde anotar.', 'bad'); }
+            else if (off.has('cm')) { pods = only; say('❌ O pedido foi anotado, mas ninguém percebeu que falta um Pod.', 'bad'); }
+            else if (off.has('sched')) { pods = w; got.add('pend'); say('⏳ O Pod foi criado, mas está Pending: ninguém escolheu um node para ele.', 'bad'); }
+            else if (off.has('kubelet')) { pods = w; say('⏳ O Pod está Pending: não há kubelet para mandar ligar.', 'bad'); }
+            else if (off.has('run')) { pods = w; say('⏳ O kubelet deu a ordem, mas o fogão está apagado.', 'bad'); }
+            else { pods = only + pod('🍱 novo'); say('✅ Pod novo rodando.' + (off.has('proxy') ? ' Só que, sem o kube-proxy, o Service ainda não sabe mandar clientes para ele.' : ''), 'ok'); }
+            draw(); fin();
+          },
+          crash() {
+            if (off.has('kubelet') || off.has('run')) { pods = pod('💥 loja', 'dead'); got.add('crash'); say('❌ O container continua caído. Quem religa é o kubelet, usando o runtime.', 'bad'); }
+            else { pods = pod('🍱 loja', '', 'l2'); say('✅ O kubelet religou o container.' + (off.has('api') ? ' E fez isso sem precisar do API Server.' : ''), 'ok'); }
+            draw(); fin();
+          },
+        });
+        const fin = () => { if (got.size === 3) done(); };
+        draw();
+      },
+      after: 'Se o control plane cai, <b>o que já roda continua rodando</b>. O que para são as mudanças: criar, mover e substituir Pods.',
+    },
+    {
+      t: 'Quem faz o quê?', txt: '', m: 'Ligue cada tarefa à peça responsável.',
+      w: match([
+        ['Guarda o estado do cluster', 'etcd', 'é o caderno oficial.'],
+        ['Escolhe o node de um Pod novo', 'Scheduler', 'escolhe, mas não liga.'],
+        ['Percebe que faltam Pods e pede mais', 'Controller Manager', 'compara o pedido com a realidade.'],
+        ['Recebe os comandos do kubectl', 'API Server', 'todo mundo passa por ele.'],
+        ['Cuida dos Pods dentro de um node', 'kubelet', 'existe um em cada node.'],
+        ['Mantém as regras que levam o Service até os Pods', 'kube-proxy', 'também fica em cada node.'],
+      ], ['API Server', 'etcd', 'Scheduler', 'Controller Manager', 'kubelet', 'kube-proxy']),
+      after: 'Se você consegue explicar essas seis peças com suas palavras, já responde bem a boa parte das perguntas de arquitetura.',
+    },
+    {
+      t: 'O que ficou?', txt: '', m: 'Acerte as 3 perguntas.',
+      w: quiz([
+        { q: 'O API Server caiu. O que acontece com o site, que já estava no ar?', o: ['Continua atendendo', 'Cai na mesma hora', 'Volta para a versão anterior'], h: 'Você testou isso no laboratório do caos.', e: 'Só não dá para fazer mudanças no cluster até ele voltar.' },
+        { q: 'Qual peça conversa diretamente com o etcd?', o: ['API Server', 'kubelet', 'Scheduler'], h: 'Só uma peça tem acesso ao caderno.', e: 'As outras leem e escrevem por meio do API Server.' },
+        { q: 'De qual peça você precisa ter backup para recuperar o estado do cluster?', o: ['etcd', 'kube-proxy', 'Scheduler'], h: 'Onde ficam as anotações?', e: 'As outras peças podem ser recriadas; os dados do etcd, não.' },
+      ]),
+      after: 'Módulo concluído. Próxima parada: como os Pods conversam.',
+    },
+  ],
+});
+
+mod({
+  id: 'rede', ico: '🌐', t: 'Rede', d: 'Plugins de rede, DNS interno e Network Policies',
+  steps: [
+    {
+      t: 'Sem plugin, sem rede',
+      txt: `<p>O Kubernetes não traz a rede dos Pods pronta. Ele define um padrão, o [[CNI]], e você instala um <b>plugin</b> que segue esse padrão.</p>`,
+      m: 'Tente enviar um pacote sem plugin. Depois, instale um e tente de novo.',
+      w(el, done) {
+        let p = '', st = '', tried = false, m = 'Cluster recém-criado, ainda sem rede.';
+        const N = { Flannel: 'simples, só conecta os Pods. Sozinho, ele não aplica Network Policies.', Calico: 'conecta os Pods e aplica Network Policies.', Cilium: 'conecta, aplica Network Policies e mostra o tráfego em detalhes. Usa uma tecnologia do Linux chamada eBPF.' };
+        const nd = (n, ip) => `<div class="box ${p ? 'ok' : 'bad'}"><h3>🏭 ${n}: ${p ? 'Ready' : 'NotReady'}</h3>${p ? pod('🍱 ' + ip) : pod('⏳ sem IP', 'wait', n)}</div>`;
+        const draw = () => paint(el, `<div class="row">${btn('go', '📨 Enviar pacote', { c: 'main' })}<span>Plugin:</span>${Object.keys(N).map(x => btn('p', x, { v: x, c: p === x ? 'on' : '' })).join('')}</div>
+          <div class="grid2" style="margin-top:14px">${nd('cozinha-1', '10.0.1.5')}${nd('cozinha-2', '10.0.2.8')}</div>${track('Pod A', 'Pod B', st)}${msg(m, st === 'ok' ? 'ok' : st ? 'bad' : '')}`);
+        on(el, { p(v) { p = v; st = ''; m = `<b>${v}</b>: ${N[v]}`; draw(); }, go() {
+          if (p) { st = 'ok'; m = 'Chegou, mesmo estando em outra máquina.'; } else { st = 'no'; tried = true; m = 'Os Pods nem têm IP. Falta instalar um plugin de rede.'; }
+          draw(); if (p && tried) done();
+        } });
+        draw();
+      },
+      after: 'O plugin dá um IP a cada Pod e faz os Pods se enxergarem entre máquinas. Em entrevista, saiba citar dois: <b>Calico</b> e <b>Cilium</b>, por exemplo.',
+      ana: 'O Kubernetes define o <b>formato da tomada</b>. O plugin é quem passa a fiação.',
+    },
+    {
+      t: 'DNS interno: chamando pelo nome',
+      txt: `<p>Ninguém decora IP. Dentro do cluster, o [[CoreDNS]] transforma o nome de um Service no IP dele.</p><p>Você está em um Pod do [[namespace]] <code>loja</code>. Existem dois Services: <code>api</code>, no namespace <code>loja</code>, e <code>pagamento</code>, no namespace <code>financeiro</code>.</p>`,
+      m: 'Encontre os dois Services pelo nome.',
+      w(el, done) {
+        const R = { 'api.loja.svc.cluster.local': '10.96.0.20', 'pagamento.financeiro.svc.cluster.local': '10.96.0.35' }, got = new Set();
+        el.innerHTML = `<form class="row"><label for="dns">Nome:</label><input id="dns" type="text" placeholder="api" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="btn main">🔎 Perguntar ao CoreDNS</button></form><div class="v"></div>`;
+        const v = el.querySelector('.v');
+        v.innerHTML = msg('Comece por <code>api</code>. Depois tente <code>pagamento</code>.');
+        el.querySelector('form').onsubmit = e => {
+          e.preventDefault();
+          const n = el.querySelector('#dns').value.trim().toLowerCase().replace(/\.$/, ''); if (!n) return;
+          const tries = [...['loja.svc.cluster.local', 'svc.cluster.local', 'cluster.local'].map(s => `${n}.${s}`), n];
+          const i = tries.findIndex(t => R[t]);
+          const list = (i < 0 ? tries : tries.slice(0, i + 1)).map((t, j) => `<div class="layer ${j === i ? 'top' : ''}">${j === i ? '✅' : '❌'} ${esc(t)}</div>`).join('');
+          const hint = n === 'pagamento' ? 'O nome curto só funciona para Services do <b>mesmo namespace</b>. Tente juntar o namespace: <code>nome.namespace</code>.' : 'Nenhum Service com esse nome.';
+          v.innerHTML = `<p class="small">O Pod tentou, nesta ordem:</p>${list}${i < 0 ? msg('Não encontrado. ' + hint, 'bad') : msg(`Achou! O IP é ${R[tries[i]]}.`, 'ok')}`;
+          if (i >= 0) got.add(tries[i]);
+          if (got.size === 2) done();
+        };
+      },
+      after: 'O nome completo é <code>service.namespace.svc.cluster.local</code>. No mesmo namespace, basta o primeiro pedaço. Em outro, use <code>service.namespace</code>.',
+      ana: 'Na sua casa, você chama "Ana". Na rua, precisa dizer <b>"Ana da família Souza"</b>.',
+    },
+    {
+      t: 'Network Policy: o porteiro',
+      txt: `<p>Por padrão, <b>todo Pod fala com todo Pod</b>. Até um programa invadido consegue chegar ao banco de dados. Uma [[Network Policy]] diz quem pode entrar.</p>`,
+      m: 'Deixe só a API chegar ao banco.',
+      w(el, done) {
+        let cni = 'Calico', deny = false, allow = false, st = {}, m = 'Teste primeiro como está.', c = '';
+        const draw = () => paint(el, `<div class="row"><label class="tg"><input type="checkbox" data-a="deny" ${deny ? 'checked' : ''}> Bloquear tudo que entra no banco</label><label class="tg"><input type="checkbox" data-a="allow" ${allow ? 'checked' : ''}> Permitir a API no banco</label>
+          <label>Plugin: <select data-a="cni">${['Calico', 'Flannel'].map(x => `<option ${x === cni ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>
+          <div style="margin:16px 0">${track('⚙️ API', '🗄️ Banco', st.api)}${track('🛒 Site', '🗄️ Banco', st.site)}${track('🦹 Invasor', '🗄️ Banco', st.inv)}</div>${btn('go', '📨 Enviar pacotes', { c: 'main' })}${msg(m, c)}
+          ${allow ? `<pre>kind: NetworkPolicy
+spec:
+  podSelector:          # quem eu protejo
+    matchLabels: { app: banco }
+  ingress:              # quem pode entrar
+    - from:
+        - podSelector:
+            matchLabels: { app: api }</pre>` : ''}`);
+        const ch = f => v => { f(v); st = {}; m = 'Regras mudaram. Envie os pacotes de novo.'; c = ''; draw(); };
+        on(el, { deny: ch(v => deny = v), allow: ch(v => allow = v), cni: ch(v => cni = v), go() {
+          const en = cni === 'Calico', any = en && (deny || allow);
+          st = { api: !any || allow ? 'ok' : 'no', site: any ? 'no' : 'ok', inv: any ? 'no' : 'ok' };
+          if (!en && (deny || allow)) { m = 'As regras existem, mas este plugin não aplica Network Policies. Elas foram ignoradas, sem nenhum erro!'; c = 'bad'; }
+          else if (!any) { m = 'Todo mundo entrou, até o invasor.'; c = 'bad'; }
+          else if (!allow) { m = 'O banco está protegido, mas a API também ficou de fora. A loja parou.'; c = 'bad'; }
+          else { m = 'Só a API entra.'; c = 'ok'; done(); }
+          draw();
+        } });
+        draw();
+      },
+      after: 'Quando uma política protege um Pod, só entra o que foi permitido. As permissões se somam. E o plugin precisa dar suporte: troque para Flannel e teste de novo para ver a pegadinha.',
+    },
+    {
+      t: 'O que ficou?', txt: '', m: 'Acerte as 4 perguntas.',
+      w: quiz([
+        { q: 'O que um plugin CNI faz?', o: ['Dá IP aos Pods e conecta os Pods entre as máquinas', 'Guarda o estado do cluster', 'Cria as imagens dos containers'], h: 'Sem ele, os Pods ficaram sem IP.', e: 'Exemplos: Calico, Cilium e Flannel.' },
+        { q: 'Um Pod do namespace <code>site</code> quer falar com o Service <code>estoque</code>, do namespace <code>loja</code>. Que nome usar?', o: ['estoque.loja', 'estoque', 'loja.estoque'], h: 'Primeiro o nome, depois a "família".', e: 'O nome completo também funciona: estoque.loja.svc.cluster.local.' },
+        { q: 'Sem nenhuma Network Policy, quem consegue falar com o banco?', o: ['Qualquer Pod do cluster', 'Só Pods do mesmo namespace', 'Ninguém'], h: 'Lembre do primeiro teste com o invasor.', e: 'O padrão é tudo liberado.' },
+        { q: 'Você criou uma Network Policy correta, mas nada foi bloqueado. O que verificar primeiro?', o: ['Se o plugin de rede aplica Network Policies', 'Se o container tem volume', 'Se o etcd tem backup'], h: 'Teve um plugin que ignorou as regras.', e: 'O Kubernetes aceita o arquivo mesmo quando o plugin não aplica a regra.' },
+      ]),
+      after: 'Módulo concluído. Agora vamos falar de Pods que moram em toda máquina e de discos.',
+    },
+  ],
+});
+
+mod({
+  id: 'storage', ico: '💾', t: 'DaemonSet e armazenamento', d: 'Um Pod por máquina, StorageClass, PVC e PV',
+  steps: [
+    {
+      t: 'DaemonSet: um em cada máquina',
+      txt: `<p>O Seu Nilo, dono da PastelApp, quer um coletor de [[log|logs]] em <b>toda</b> máquina. Com um Deployment, você diz <b>quantos</b>. Com um [[DaemonSet]], você diz <b>em todas</b>.</p>`,
+      m: 'Aumente o cluster até 5 máquinas e observe os Pods amarelos.',
+      w(el, done) {
+        let n = 2;
+        const draw = () => paint(el, `<div class="row">${btn('n', '+ Máquina', { v: 1, c: 'main', off: n > 5 })}${btn('n', '− Máquina', { v: -1, off: n < 2 })}<span>${pod('📋 coletor', 'ds', 'lg1')} DaemonSet</span><span>${pod('🍱 loja', '', 'lg2')} Deployment com 3 réplicas</span></div>
+          <div class="grid3" style="margin-top:14px">${Array.from({ length: n }, (_, i) => `<div class="box"><h3>🏭 cozinha-${i + 1}</h3><div class="pods">${pod('📋 coletor', 'ds', 'd' + i)}${[0, 1, 2].filter(p => p % Math.min(n, 3) === i).map(p => pod('🍱 loja', '', 'l' + p)).join('')}</div></div>`).join('')}</div>
+          ${msg(`${n} máquinas, ${n} coletores. A loja continua com 3 Pods.`)}`);
+        on(el, { n(v) { n += +v; draw(); if (n === 5) done(); } });
+        draw();
+      },
+      after: 'Usos típicos: coletar logs, monitorar a máquina e a própria rede. O kube-proxy e os plugins CNI costumam rodar como DaemonSet.',
+      ana: 'É o <b>extintor de incêndio</b>: cada cozinha tem o seu. Abriu cozinha nova, instala um extintor.',
+    },
+    {
+      t: 'Pedindo um disco',
+      txt: `<p>Lembra do volume do Docker? No Kubernetes, o pedido de disco é um [[PVC]]. Ele aponta para uma [[StorageClass]], que é o <b>tipo</b> de disco. O disco de verdade que chega é o [[PV]].</p>`,
+      m: 'Crie um disco, anote um pedido e troque o Pod. O pedido precisa sobreviver.',
+      w(el, done) {
+        let sc = '', pv = false, data = 0, g = 1, m = 'Escolha um tipo de disco no cardápio.', c = '';
+        const draw = () => paint(el, `<div class="row"><b>StorageClass:</b>${[['rapido', '⚡ rápido (caro)'], ['economico', '🐢 econômico (barato)']].map(([v, t]) => btn('sc', t, { v, c: sc === v ? 'on' : '', off: pv })).join('')}</div>
+          <div class="row" style="margin-top:10px">${btn('pvc', '📝 Criar PVC de 10 GB', { off: pv })}${btn('w', '🥟 Anotar pedido')}${btn('x', '♻️ Trocar o Pod', { c: 'bad' })}</div>
+          <div class="grid3" style="margin-top:14px"><div class="box"><h3>Pod</h3><div class="pods">${pod(`🗄️ banco-${g}`)}</div><span class="small">${pv ? 'usa o PVC' : 'grava dentro do container'}</span></div>
+          <div class="box ${pv ? 'ok' : 'off'}"><h3>PVC (o pedido)</h3>${pv ? `"10 GB, ${sc}"<br><b>Bound</b> <span class="small">(atendido)</span>` : 'nenhum'}</div>
+          <div class="box ${pv ? 'ok' : 'off'}"><h3>PV (o disco)</h3>${pv ? '💽 10 GB' : 'nenhum'}</div></div><p>Pedidos anotados: <span class="num">${data}</span></p>${msg(m, c)}`);
+        const say = (t, k = '') => { m = t; c = k; draw(); };
+        on(el, {
+          sc(v) { sc = v; say('Agora crie o PVC.'); },
+          pvc() { if (!sc) return say('Escolha primeiro o tipo de disco.', 'bad'); pv = true; data = 0; say('A StorageClass criou o disco sozinha, e o banco foi ligado a ele.', 'ok'); },
+          w() { data++; say('Pedido anotado.'); },
+          x() {
+            g++;
+            if (!pv) { const l = data; data = 0; return say(l ? 'O Pod foi trocado e os pedidos sumiram. Crie um PVC.' : 'Pod trocado.', l ? 'bad' : ''); }
+            if (!data) return say('Pod trocado. Anote um pedido para testar de verdade.');
+            say(`Pod novo, e nada se perdeu. Pedidos guardados: ${data}.`, 'ok'); done();
+          },
+        });
+        draw();
+      },
+      after: '<b>StorageClass</b> é o cardápio, <b>PVC</b> é o pedido, <b>PV</b> é o prato. Você escreve o pedido e o disco é criado automaticamente.',
+    },
+    {
+      t: 'Incidente: o disco não chega',
+      txt: `<p>O PVC do banco está <code>Pending</code> há uma hora. Você lista os tipos de disco do cluster:</p><pre>$ kubectl get storageclass
+NAME         PROVISIONER
+rapido       ebs.csi.aws.com
+economico    ebs.csi.aws.com</pre><p>O arquivo que estava no ar pedia <code>storageClassName: super-rapido</code>.</p>`,
+      m: 'Corrija o YAML para o banco receber 10 GB de disco rápido.',
+      w: yaml(`apiVersion: v1
+kind: {{0}}
+metadata:
+  name: banco-dados
+spec:
+  storageClassName: {{1}}
+  accessModes:
+    - ReadWriteOnce     # usado por um node de cada vez
+  resources:
+    requests:
+      storage: {{2}}`, [
+        { o: ['PersistentVolumeClaim', 'StorageClass', 'DaemonSet'], a: 'PersistentVolumeClaim', h: 'Você está fazendo um <b>pedido</b> de disco. Qual é o nome completo do PVC?' },
+        { o: ['super-rapido', 'rapido', 'ebs.csi.aws.com'], a: 'rapido', h: 'Continua Pending. Esse nome aparece na coluna NAME da lista?' },
+        { o: ['10Gi', '3 réplicas', 'loja'], a: '10Gi', h: 'Em <code>storage</code> vai o tamanho do disco.' },
+      ], `<pre>NAME          STATUS   CAPACITY   STORAGECLASS
+banco-dados   Bound    10Gi       rapido</pre>` + msg('Bound: o pedido foi atendido.', 'ok')),
+      after: 'PVC parado em <code>Pending</code>? Comece conferindo se a StorageClass existe. <code>kubectl describe pvc</code> mostra o motivo.',
+    },
+    {
+      t: 'O que ficou?', txt: '', m: 'Acerte as 3 perguntas.',
+      w: quiz([
+        { q: 'Você precisa de um agente de monitoramento em todos os nodes. O que usar?', o: ['DaemonSet', 'Deployment com muitas réplicas', 'StorageClass'], h: 'Qual é o "extintor"?', e: 'Entrou um node novo, o Pod aparece nele sozinho.' },
+        { q: 'Qual é o papel da StorageClass?', o: ['Descrever um tipo de disco e como criá-lo', 'Guardar os dados do banco', 'Escolher o node do Pod'], h: 'É o cardápio, não o prato.', e: 'Quem guarda os dados é o PV.' },
+        { q: 'O que o desenvolvedor normalmente escreve para ganhar um disco?', o: ['Um PVC', 'Um PV', 'Um Dockerfile'], h: 'Ele faz um pedido.', e: 'O PV costuma ser criado automaticamente pela StorageClass.' },
+      ]),
+      after: 'Módulo concluído. Sexta-feira está chegando, e o movimento vai triplicar.',
+    },
+  ],
+});
+
+// Simulador de tráfego usado em duas lições. Cada Pod aguenta 130 pedidos/s e o alvo do HPA é 100.
+const scaleSim = withNodes => (el, done) => {
+  let traf = 150, auto = withNodes, ca = false, pods = [rid(), rid()], ready = new Set(pods), nodes = 1, idle = 0, wait = 0, up = false, stuck = false;
+  const CAP = 4, MAX = 12;
+  el.innerHTML = `<div class="row"><label class="tg"><input type="checkbox" data-a="sw"> ${withNodes ? 'Ligar o Cluster Autoscaler' : 'Ligar o HPA'}</label></div>
+    <label style="display:block;margin-top:12px">Movimento: <b class="tv"></b> pedidos por segundo<input type="range" min="50" max="1200" step="50" value="150" data-a="tr"></label><div class="v"></div>`;
+  const v = el.querySelector('.v');
+  const draw = () => {
+    el.querySelector('.tv').textContent = traf;
+    const run = pods.filter(p => ready.has(p)).length, served = Math.min(traf, run * 130), lost = traf - served, use = Math.min(100, Math.round(traf / (run * 130 || 1) * 100));
+    const chip = p => ready.has(p) ? pod('🍱', '', p) : pod('⏳', 'wait', p + 'w');
+    const inNodes = withNodes ? pods.slice(0, nodes * CAP) : pods, out = pods.slice(inNodes.length);
+    paint(v, `<div class="grid3"><div class="box"><h3>Pods</h3><span class="num">${run}</span></div><div class="box ${use > 90 ? 'bad' : ''}"><h3>Uso de cada Pod</h3>${meter(use, use > 90)}${use}%</div><div class="box ${lost ? 'bad' : 'ok'}"><h3>Clientes sem resposta</h3><span class="num">${lost}</span></div></div>
+      <div class="grid3" style="margin-top:14px">${withNodes ? Array.from({ length: nodes }, (_, i) => `<div class="box"><h3>🏭 cozinha-${i + 1}</h3><div class="pods">${inNodes.slice(i * CAP, i * CAP + CAP).map(chip).join('')}</div></div>`).join('') : ''}</div>
+      ${withNodes ? (out.length ? `<div class="box bad" style="margin-top:14px"><h3>Pending: não cabem em nenhuma máquina</h3><div class="pods">${out.map(chip).join('')}</div></div>` : '') : `<div class="pods" style="margin-top:14px">${pods.map(chip).join('')}</div>`}
+      ${msg(lost ? (withNodes && out.length ? 'O HPA pediu mais Pods, mas falta máquina.' : 'Os Pods não estão dando conta.') : 'Todo mundo está sendo atendido.', lost ? 'bad' : 'ok')}`);
+    return { lost, out: out.length };
+  };
+  on(el, { tr(x) { traf = +x; draw(); }, sw(x) { if (withNodes) ca = x; else auto = x; } });
+  every(() => {
+    const room = withNodes ? nodes * CAP : MAX;
+    pods.slice(0, room).forEach(p => ready.add(p));
+    if (auto) {
+      const want = Math.min(MAX, Math.max(2, Math.ceil(traf / 100)));
+      while (pods.length < want) pods.push(rid());
+      pods.length = want;
+    }
+    if (withNodes && ca) {
+      if (pods.length > nodes * CAP) { if (++wait >= 2) { nodes++; wait = 0; } } else wait = 0;
+      if (nodes > 1 && pods.length <= (nodes - 1) * CAP) { if (++idle >= 4) { nodes--; idle = 0; } } else idle = 0;
+    }
+    const r = draw();
+    if (withNodes) { if (!ca && r.out) stuck = true; if (stuck && ca && !r.out && nodes > 1 && !r.lost) done(); }
+    else { if (auto && traf >= 800 && !r.lost) up = true; if (up && auto && traf <= 300 && pods.length <= 3) done(); }
+  }, 800);
+  draw();
+};
+
+mod({
+  id: 'autoscaling', ico: '📈', t: 'Autoscaling', d: 'HPA, VPA e Cluster Autoscaler',
+  steps: [
+    {
+      t: 'HPA: mais Pods',
+      txt: `<p>Sexta à noite, todo mundo quer pastel. O [[HPA]] mede o uso dos Pods e muda a <b>quantidade</b> deles.</p>`,
+      m: 'Ligue o HPA, suba o movimento para 800 ou mais e espere todos serem atendidos. Depois, baixe para 300 ou menos.',
+      w: scaleSim(false),
+      after: 'O HPA sobe e desce a quantidade de Pods. Para medir o uso de CPU, o cluster precisa do <b>metrics-server</b>. Na vida real, ele espera alguns minutos antes de diminuir.',
+      ana: 'Fila grande? Chame <b>mais cozinheiros</b>.',
+    },
+    {
+      t: 'Cluster Autoscaler: mais máquinas',
+      txt: `<p>Mais Pods precisam de mais espaço. Aqui cada máquina comporta 4 Pods e o HPA já está ligado. O [[Cluster Autoscaler]] adiciona máquinas quando há Pods sem lugar.</p>`,
+      m: 'Suba o movimento até faltar máquina. Depois, ligue o Cluster Autoscaler.',
+      w: scaleSim(true),
+      after: 'Ele age quando vê Pods <code>Pending</code> por falta de espaço, e remove máquinas que ficaram sobrando. O HPA e o Cluster Autoscaler trabalham muito bem juntos.',
+      ana: 'Não cabe mais cozinheiro? <b>Abra outra cozinha</b>.',
+    },
+    {
+      t: 'VPA: Pods do tamanho certo',
+      txt: `<p>Cada Pod reserva um pedaço de memória. Reservou pouco, o container é morto. Reservou demais, você paga por memória parada. O [[VPA]] ajusta o <b>tamanho</b> do Pod.</p>`,
+      m: 'Sem o VPA, aumente a memória usada até o Pod cair. Depois, ligue o VPA.',
+      w(el, done) {
+        let use = 200, vpa = false, oom = false;
+        el.innerHTML = `<label class="tg"><input type="checkbox" data-a="sw"> Ligar o VPA</label><label style="display:block;margin-top:12px">Memória que o app usa: <b class="tv"></b> MB<input type="range" min="50" max="900" step="50" value="200" data-a="u"></label><div class="v"></div>`;
+        const draw = () => {
+          const res = vpa ? Math.round(use * 1.2) : 400, bad = use > res, waste = !bad && use < res * .5;
+          el.querySelector('.tv').textContent = use;
+          paint(el.querySelector('.v'), `<div class="box ${bad ? 'bad' : 'ok'}" style="width:${25 + res / 1080 * 75}%;transition:width .4s"><h3>${bad ? '💥 OOMKilled' : '🍱 loja'}</h3>${meter(use / res * 100, bad)}<span class="small">limite de ${res} MB</span></div>${msg(bad ? 'O app passou do limite e o container foi morto por falta de memória (OOMKilled).' : waste ? 'Funciona, mas mais da metade da memória está parada.' : 'Tamanho adequado.', bad ? 'bad' : waste ? '' : 'ok')}`);
+          if (bad) oom = true;
+          if (oom && vpa) done();
+        };
+        on(el, { sw(v) { vpa = v; draw(); }, u(v) { use = +v; draw(); } });
+        draw();
+      },
+      after: 'O VPA não vem instalado por padrão. Para mudar o tamanho, ele costuma recriar o Pod. Evite usar HPA e VPA juntos olhando a mesma medida, como CPU: um atrapalha o outro.',
+      ana: 'O cozinheiro está apertado? Dê a ele <b>uma bancada maior</b>.',
+    },
+    {
+      t: 'Qual deles resolve?', txt: '', m: 'Escolha o autoscaler certo para cada situação.',
+      w: match([
+        ['O movimento dobrou e os Pods estão com a CPU alta', 'HPA', 'mais Pods dividem o trabalho.'],
+        ['Há Pods Pending porque as máquinas estão cheias', 'Cluster Autoscaler', 'é preciso mais máquinas.'],
+        ['O app reserva 2 GB e usa só 200 MB', 'VPA', 'o tamanho do Pod está errado.'],
+        ['De madrugada, sobram máquinas vazias', 'Cluster Autoscaler', 'ele também remove máquinas.'],
+      ], ['HPA', 'VPA', 'Cluster Autoscaler']),
+      after: 'Resumo: <b>HPA</b> muda a quantidade, <b>VPA</b> muda o tamanho, <b>Cluster Autoscaler</b> muda as máquinas.',
+    },
+    {
+      t: 'O que ficou?',
+      txt: `<p>A conta do HPA é simples:</p><pre>Total de Pods = Pods atuais × (uso atual ÷ uso desejado)</pre><p>Se der número quebrado, arredonde para cima.</p>`,
+      m: 'Acerte as 3 perguntas.',
+      w: quiz([
+        { q: 'Há 4 Pods com 90% de CPU. O alvo é 60%. Quantos Pods o HPA vai querer?', o: ['6', '5', '8'], h: '90 ÷ 60 = 1,5. Agora multiplique por 4.', e: '4 × 1,5 = 6.' },
+        { q: 'O HPA pediu 10 Pods, mas 3 estão Pending por falta de espaço. Quem resolve?', o: ['Cluster Autoscaler', 'VPA', 'CoreDNS'], h: 'Falta máquina.', e: 'Ele adiciona nodes até os Pods caberem.' },
+        { q: 'O que significa OOMKilled?', o: ['O container foi morto por passar do limite de memória', 'O node foi desligado', 'A imagem não foi encontrada'], h: 'OOM vem de "out of memory".', e: 'Corrija o limite ou descubra por que o app gasta tanto.' },
+      ]),
+      after: 'Módulo concluído. Falta aprender a trocar a versão do app sem derrubar a loja.',
+    },
+  ],
+});
+
+mod({
+  id: 'deploy', ico: '🚀', t: 'Estratégias de deploy', d: 'Rolling update, blue-green e canary',
+  steps: [
+    {
+      t: 'Três jeitos de trocar a versão',
+      txt: `<p>A versão 2 está pronta. Fazer o [[deploy]] desligando tudo e ligando de novo deixaria a loja fora do ar. Existem jeitos melhores.</p>`,
+      m: 'Veja as três estratégias até o fim.',
+      w(el, done) {
+        // [Pods v1, Pods v2, % dos clientes na v2, explicação]
+        const F = {
+          'Rolling update': [[4, 0, 0, 'Todos na versão 1.'], [3, 1, 25, 'Liga um Pod da versão 2 e tira um da versão 1.'], [2, 2, 50, 'As duas versões atendem ao mesmo tempo.'], [1, 3, 75, 'Quase lá.'], [0, 4, 100, 'Pronto. A loja nunca saiu do ar.']],
+          'Blue-green': [[4, 0, 0, 'O ambiente azul atende os clientes.'], [4, 4, 0, 'Montamos um ambiente verde completo, sem clientes. Dá para testar com calma, mas ocupa o dobro de máquinas.'], [4, 4, 100, 'Viramos a chave: todos vão para o verde de uma vez. O azul fica de reserva.'], [0, 4, 100, 'Deu certo? O azul pode ser desligado.']],
+          'Canary': [[9, 0, 0, 'Todos na versão 1.'], [9, 1, 10, 'Só 10% dos clientes recebem a versão 2. Observamos erros e reclamações.'], [5, 5, 50, 'Tudo bem? Aumentamos para 50%.'], [0, 10, 100, 'Nenhum problema. Liberado para todos.']],
+        };
+        let k = 'Rolling update', n = 0; const seen = new Set();
+        const draw = () => { const [a, b, p, t] = F[k][n]; paint(el, `<div class="row">${Object.keys(F).map(x => btn('k', (seen.has(x) ? '✅ ' : '') + x, { v: x, c: x === k ? 'on' : '' })).join('')}</div>
+          <div class="pods" style="margin:16px 0">${Array.from({ length: a }, (_, i) => pod('v1', '', k + 'a' + i)).join('')}${Array.from({ length: b }, (_, i) => pod('v2', 'v2', k + 'b' + i)).join('')}</div>
+          <b>Clientes na versão 2: ${p}%</b>${meter(p)}${btn('n', 'Próximo passo', { c: 'main', off: n === F[k].length - 1 })}${msg(t)}`); };
+        on(el, { k(v) { k = v; n = 0; draw(); }, n() { n++; if (n === F[k].length - 1) seen.add(k); draw(); if (seen.size === 3) done(); } });
+        draw();
+      },
+      after: 'O <b>rolling update</b> é o padrão do Deployment. Blue-green e canary você monta com Services e labels, ou com ferramentas como o Argo Rollouts.',
+      ana: 'O nome canary vem dos <b>canários</b> levados às minas de carvão: eles percebiam o gás antes dos mineiros.',
+    },
+    {
+      t: 'E se a versão nova tiver um bug?',
+      txt: `<p>São 100 clientes a cada instante. O monitoramento demora um pouco para notar o erro, e então é feito o [[rollback]].</p>`,
+      m: 'Lance uma versão boa. Depois, lance uma com bug e compare.',
+      w(el, done) {
+        const N = ['Rolling update', 'Blue-green', 'Canary'];
+        const good = [t => Math.min(100, t * 10), t => t < 4 ? 0 : 100, t => [0, 10, 10, 10, 50, 50][t] ?? 100];
+        const bug = [t => [0, 10, 20, 30, 20, 10][t] ?? 0, t => t >= 4 && t < 7 ? 100 : 0, t => t >= 1 && t < 4 ? 10 : 0];
+        const pods = [p => [10 - p / 10, p / 10], (p, t, b) => [!b && t >= 8 ? 0 : 10, t < 1 ? 0 : 10], p => [10 - p / 10, p / 10]];
+        let t = 0, isBug = false, live = false, hit = [0, 0, 0], ran = new Set(), m = 'Escolha o que lançar.';
+        const draw = () => paint(el, `<div class="row">${btn('go', '🚀 Lançar versão boa', { v: 'ok', c: 'main', off: live })}${btn('go', '🐛 Lançar versão com bug', { v: 'bug', c: 'bad', off: live })}</div>
+          <div class="grid3" style="margin-top:14px">${N.map((n, i) => { const p = (isBug ? bug : good)[i](t), [a, b] = pods[i](p, t, isBug); return `<div class="box"><h3>${n}</h3><div class="pods">${Array.from({ length: a }, (_, j) => pod('1', '', `${i}a${j}`)).join('')}${Array.from({ length: b }, (_, j) => pod('2', 'v2', `${i}b${j}`)).join('')}</div><span class="small">${p}% na versão 2</span>${meter(p, isBug)}<span class="small">Clientes que pegaram o bug</span><br><span class="num">${hit[i]}</span></div>`; }).join('')}</div>${msg(m)}<p class="small">Números ilustrativos.</p>`);
+        on(el, { go(v) {
+          isBug = v === 'bug'; t = 0; hit = [0, 0, 0]; live = true; m = 'Lançando…'; draw();
+          const id = setInterval(() => {
+            t++; if (isBug) hit = hit.map((h, i) => h + bug[i](t));
+            if (t >= 10) { clearInterval(id); live = false; ran.add(v); m = isBug ? 'O canary atingiu menos gente. O blue-green voltou na hora, mas todos já tinham recebido a versão nova.' : 'Deu certo nos três. Repare que o blue-green usou o dobro de Pods durante a troca.'; if (ran.size === 2) done(); }
+            draw();
+          }, 800);
+          timers.push(id);
+        } });
+        draw();
+      },
+      after: 'Nenhuma é sempre a melhor. <b>Rolling</b> é simples e barata, <b>blue-green</b> volta rápido e custa mais, <b>canary</b> arrisca menos gente e exige bom monitoramento.',
+    },
+    {
+      t: 'Incidente: a versão que não sobe',
+      txt: `<p>A versão 2.0 vai para o ar. Logo depois, a Bia pede a 3.0, mas esqueceu de um detalhe. Descubra qual e conserte.</p>`,
+      m: 'Complete a lista de tarefas.',
+      w: term(() => {
+        const s = kubeSim(true), bad = () => s.pods.find(p => !p.ok);
+        return { run: s.run, view: s.view, tasks: [
+          { t: 'Coloque a versão 2.0 no ar', c: 'kubectl set image deployment/loja loja=pastelapp:2.0', ok: () => s.dep.stable === 'pastelapp:2.0' },
+          { t: 'Confira se a troca terminou', c: 'kubectl rollout status deployment/loja', ok: c => /^kubectl rollout status/.test(c) },
+          { t: 'Agora tente a versão 3.0', c: 'kubectl set image deployment/loja loja=pastelapp:3.0', ok: () => s.dep.img === 'pastelapp:3.0' },
+          { t: 'Algo está estranho. Liste os Pods', c: 'kubectl get pods', ok: c => /^kubectl get (pods?|po)$/.test(c) },
+          { t: 'Investigue o Pod com problema', get c() { return bad() ? `kubectl describe pod ${bad().n}` : 'kubectl set image deployment/loja loja=pastelapp:3.0'; }, ok: (c, r) => /Failed to pull/.test(r) },
+          { t: 'A imagem 3.0 não existe no registry. Volte para a versão anterior', c: 'kubectl rollout undo deployment/loja', ok: () => s.dep.img === 'pastelapp:2.0' && !bad() },
+        ] };
+      }),
+      after: '<code>ImagePullBackOff</code> quer dizer que a imagem não pôde ser baixada. E a loja não caiu: no rolling update, os Pods antigos continuam atendendo enquanto os novos não ficam prontos.',
+    },
+    {
+      t: 'Qual estratégia usar?', txt: '', m: 'Escolha a estratégia para cada situação.',
+      w: match([
+        ['Quero testar a novidade com 5% dos clientes primeiro', 'Canary', 'pouca gente vê primeiro.'],
+        ['Quero o padrão do Kubernetes, sem ferramenta extra', 'Rolling update', 'já vem no Deployment.'],
+        ['Quero os dois ambientes prontos e voltar em segundos', 'Blue-green', 'basta virar a chave de volta.'],
+        ['Tenho poucas máquinas e não posso dobrar os Pods', 'Rolling update', 'troca aos poucos.'],
+      ], ['Rolling update', 'Blue-green', 'Canary']),
+      after: 'Em entrevista, diga a estratégia <b>e o motivo</b>. O motivo vale mais.',
+    },
+    {
+      t: 'O que ficou?', txt: '', m: 'Acerte as 3 perguntas.',
+      w: quiz([
+        { q: 'Qual é a desvantagem do blue-green?', o: ['Precisa do dobro de recursos durante a troca', 'A loja sempre sai do ar', 'Não permite voltar atrás'], h: 'Havia dois ambientes completos.', e: 'Em troca, o rollback é muito rápido.' },
+        { q: 'O que é indispensável para um canary funcionar bem?', o: ['Monitorar a versão nova', 'Desligar a versão antiga antes', 'Ter só um Pod'], h: 'De que adianta o canário se ninguém olha para ele?', e: 'São as medidas que dizem se dá para avançar.' },
+        { q: 'Que comando desfaz o último deploy?', o: ['kubectl rollout undo deployment/loja', 'kubectl delete pod loja', 'docker stop loja'], h: 'Você usou no incidente.', e: 'Ele volta para a versão anterior do Deployment.' },
+      ]),
+      after: 'Você terminou todas as lições. Agora é a hora da prova final.',
+    },
+  ],
+});
+
+const mini = (a, b) => `<div class="pods" style="margin:8px 0">${'x'.repeat(a).split('').map(() => pod('v1')).join('')}${'x'.repeat(b).split('').map(() => pod('v2', 'v2')).join('')}</div>`;
+// m = módulo; o[0] = resposta certa; map = responder clicando no mapa do cluster; v = figura
+const PROVA = [
+  { m: 'docker', q: 'O entrevistador pergunta: "O que é um container?"', o: ['Um processo isolado que roda com tudo que o programa precisa', 'Um servidor físico dedicado a um programa', 'Um arquivo compactado com o código-fonte'], e: 'Ele usa o núcleo do sistema da máquina e leva suas próprias dependências.' },
+  { m: 'docker', q: 'O que este comando faz? <code>docker run -d -p 8080:3000 loja:1.0</code>', o: ['Liga um container em segundo plano, acessível pela porta 8080 do computador', 'Cria a imagem loja na porta 3000', 'Liga 8080 containers da imagem loja'], e: '-d é segundo plano; -p é computador:container.' },
+  { m: 'docker', q: 'Por que copiar o package.json e instalar as dependências antes de copiar o código?', o: ['Para reaproveitar a camada de instalação quando só o código muda', 'Porque o Docker exige ordem alfabética', 'Para esconder o código'], e: 'É o cache de camadas.' },
+  { m: 'k8s', q: 'Qual é a menor unidade que você cria no Kubernetes?', o: ['Pod', 'Node', 'Cluster'], e: 'O Pod embrulha um ou mais containers.' },
+  { m: 'k8s', q: 'Os Pods da API são trocados várias vezes ao dia. Como o site deve chamar a API?', o: ['Pelo nome do Service', 'Pelo IP do Pod mais antigo', 'Pelo nome do node'], e: 'O Service é o endereço fixo.' },
+  { m: 'arquitetura', map: 1, a: 'sched', q: 'Um Pod foi criado, mas está Pending, e há espaço de sobra nos nodes. Clique na peça do control plane que deveria ter escolhido um node.', e: 'Escolher o node é trabalho do Scheduler.' },
+  { m: 'arquitetura', map: 1, a: 'etcd', q: 'Clique na peça que guarda o estado do cluster.', e: 'É o etcd. Por isso o backup dele é tão importante.' },
+  { m: 'arquitetura', map: 1, a: 'kubelet', q: 'Um container travou. Clique na peça que percebe e manda religar dentro do node.', e: 'O kubelet cuida dos Pods da sua máquina.' },
+  { m: 'arquitetura', q: 'Qual é a diferença entre control plane e worker node?', o: ['O control plane decide; os workers rodam os aplicativos', 'O control plane guarda imagens; os workers guardam dados', 'São nomes diferentes para a mesma máquina'], e: 'Gerência e cozinhas.' },
+  { m: 'rede', q: 'Um Pod no namespace <code>web</code> precisa do Service <code>banco</code>, no namespace <code>dados</code>. Que nome funciona?', o: ['banco.dados.svc.cluster.local', 'banco', 'dados.banco.svc'], e: 'O formato é service.namespace.svc.cluster.local.' },
+  { m: 'rede', v: () => `<pre>podSelector:
+  matchLabels: { app: banco }
+ingress:
+  - from:
+      - podSelector:
+          matchLabels: { app: api }</pre>`, q: 'Com esta Network Policy ativa, um Pod com a label <code>app: site</code>, no mesmo namespace, consegue acessar o banco?', o: ['Não, só Pods com app: api entram', 'Sim, porque está no mesmo namespace', 'Sim, porque a política só vale para a saída'], e: 'Ao proteger o banco, tudo que não foi permitido fica de fora.' },
+  { m: 'rede', q: 'Em um cluster novo, os nodes estão NotReady e os Pods não recebem IP. O que provavelmente falta?', o: ['Um plugin de rede (CNI)', 'Um DaemonSet de logs', 'Uma StorageClass'], e: 'Calico, Cilium e Flannel são exemplos.' },
+  { m: 'storage', q: 'O cluster tem 7 nodes. Quantos Pods um DaemonSet cria, sem nenhuma restrição?', o: ['7', '1', '3'], e: 'Um por node.' },
+  { m: 'storage', q: 'Como se relacionam StorageClass, PVC e PV?', o: ['O PVC pede um disco do tipo da StorageClass, e o PV é o disco entregue', 'O PV pede um disco, e o PVC é o disco entregue', 'A StorageClass guarda os dados do PVC e do PV'], e: 'Cardápio, pedido e prato.' },
+  { m: 'autoscaling', q: 'Há 5 Pods com 80% de CPU e o alvo é 50%. Para quantos Pods o HPA vai?', o: ['8', '6', '10'], e: '5 × (80 ÷ 50) = 8.' },
+  { m: 'autoscaling', q: 'Qual autoscaler muda a CPU e a memória reservadas para cada Pod?', o: ['VPA', 'HPA', 'Cluster Autoscaler'], e: 'O V é de vertical: muda o tamanho.' },
+  { m: 'autoscaling', q: 'Há Pods Pending com o aviso "Insufficient cpu" em todos os nodes. O que ajuda?', o: ['Cluster Autoscaler, para adicionar nodes', 'HPA, para criar mais Pods', 'CoreDNS, para achar outro node'], e: 'Mais Pods só aumentariam a fila.' },
+  { m: 'deploy', v: () => mini(9, 1) + '<p class="small">A v2 fica assim por uma hora, enquanto o time observa os erros.</p>', q: 'Que estratégia de deploy aparece nesta figura?', o: ['Canary', 'Blue-green', 'Recriar tudo'], e: 'Uma pequena parte dos clientes testa primeiro.' },
+  { m: 'deploy', v: () => mini(4, 4) + '<p class="small">Todos os clientes estão na v1. Em um instante, todos passarão para a v2.</p>', q: 'Qual estratégia de deploy esta figura mostra?', o: ['Blue-green', 'Canary', 'Rolling update'], e: 'Dois ambientes completos e uma virada de chave.' },
+  { m: 'deploy', q: 'Os Pods novos estão em ImagePullBackOff depois de um deploy. Qual é o primeiro passo mais seguro?', o: ['Voltar com kubectl rollout undo e conferir o nome da imagem', 'Apagar o cluster e criar de novo', 'Aumentar o número de réplicas'], e: 'A imagem não pôde ser baixada: nome, versão ou permissão.' },
+];
+
+const FICHAS = [
+  ['O que acontece quando você roda kubectl apply?', 'O API Server valida o pedido e salva no etcd. O Controller Manager percebe que faltam Pods e pede a criação. O Scheduler escolhe um node para cada um. O kubelet desse node manda o runtime ligar o container.'],
+  ['Qual é a diferença entre Deployment e DaemonSet?', 'No Deployment eu digo quantas réplicas quero. No DaemonSet, cada node recebe um Pod. Uso DaemonSet para coletar logs ou monitorar máquinas.'],
+  ['Como dois Pods se encontram dentro do cluster?', 'Pelo nome do Service. O CoreDNS transforma o nome em IP, e as regras mantidas pelo kube-proxy levam até um dos Pods.'],
+  ['Para que serve uma Network Policy?', 'Para limitar quem fala com um Pod. Sem ela, tudo é liberado. Ela só funciona se o plugin de rede der suporte, como Calico ou Cilium.'],
+  ['Explique HPA, VPA e Cluster Autoscaler.', 'O HPA muda a quantidade de Pods. O VPA muda o tamanho de cada Pod. O Cluster Autoscaler muda a quantidade de nodes.'],
+  ['Compare rolling update, blue-green e canary.', 'O rolling troca aos poucos e é o padrão. O blue-green mantém dois ambientes e vira a chave; volta rápido, mas custa mais. O canary libera para poucos clientes primeiro e depende de bom monitoramento.'],
+  ['Um Pod está Pending. O que você olha?', 'Rodo kubectl describe pod e leio os eventos. Os motivos comuns são falta de CPU ou memória nos nodes e PVC que não foi atendido.'],
+  ['O que acontece se o control plane cair?', 'O que já está rodando continua atendendo. Mas não dá para criar, mover ou substituir Pods até ele voltar.'],
+  ['Você ainda não trabalhou na área. Por que devemos contratar você?', 'Esta é pessoal. Conte algo que você montou, um erro que encontrou e como resolveu. Diga o que está estudando agora. Nunca invente experiência.'],
+];
+
+function prova(el) {
+  const qs = shuffle(PROVA).map(q => ({ ...q, opts: q.map ? null : shuffle(q.o) })), ans = []; let i = 0;
+  const right = (q, a) => q.map ? a === q.a : a === q.o[0];
+  const show = () => {
+    const q = qs[i];
+    paint(el, `<h1>Prova final</h1><p class="small">Pergunta ${i + 1} de ${qs.length}. O resultado aparece no fim.</p>${meter(i / qs.length * 100)}
+      <div class="stage"><div class="q"><b>${q.q}</b>${q.v ? q.v() : ''}${q.map ? clusterMap({ hot: ans[i] }) : q.opts.map((t, j) => `<button class="opt ${ans[i] === t ? 'sel' : ''}" data-a="o" data-v="${j}">${t}</button>`).join('')}</div></div>
+      <div class="nav">${btn('back', '← Voltar', { off: !i })}${btn('next', i === qs.length - 1 ? 'Ver meu resultado' : 'Próxima →', { c: 'main', off: !ans[i] })}</div>`);
+  };
+  const end = () => {
+    const hits = qs.filter((q, j) => right(q, ans[j])).length, pct = Math.round(hits / qs.length * 100);
+    S.best = Math.max(S.best ?? 0, pct); save();
+    const rows = MODS.map(m => { const k = qs.map((q, j) => [q, ans[j]]).filter(([q]) => q.m === m.id); return { m, n: k.length, ok: k.filter(([q, a]) => right(q, a)).length }; });
+    const weak = rows.filter(r => r.ok / r.n < .7);
+    el.innerHTML = `<h1>${pct >= 80 ? '🏆 Aprovado!' : pct >= 60 ? '💪 Quase lá' : '📚 Vale revisar'}</h1><p class="lead">Você acertou <b>${hits} de ${qs.length}</b> (${pct}%). ${pct >= 80 ? 'Você tem uma boa base para entrevistas de nível júnior.' : 'Para ser aprovado, chegue a 80%. Pode refazer quantas vezes quiser.'}</p>
+      <div class="stage"><h2 style="font-size:1.2rem">Por assunto</h2>${rows.map(r => `<p style="margin:12px 0 0"><b>${r.m.ico} ${r.m.t}</b>: ${r.ok} de ${r.n}</p>${meter(r.ok / r.n * 100, r.ok / r.n < .7)}`).join('')}</div>
+      ${weak.length ? `<h2 style="font-size:1.2rem">Revise estes assuntos</h2><div class="row" style="margin:12px 0 20px">${weak.map(r => `<a class="btn" href="#/${r.m.id}/0" style="text-decoration:none">${r.m.ico} ${r.m.t}</a>`).join('')}</div>` : ''}
+      <h2 style="font-size:1.2rem">Correção</h2>${qs.map((q, j) => { const ok = right(q, ans[j]), nm = x => q.map ? COMPS[x][1] : x; return `<details><summary>${ok ? '✅' : '❌'} ${q.q}</summary>${q.v ? q.v() : ''}${ok ? '' : `<p>Sua resposta: ${nm(ans[j])}</p>`}<p>Resposta certa: <b>${nm(q.map ? q.a : q.o[0])}</b></p><p>${q.e}</p></details>`; }).join('')}
+      <div class="nav"><a class="btn" href="#/" style="text-decoration:none">← Início</a>${btn('again', 'Fazer de novo', { c: 'main' })}</div>`;
+    scrollTo(0, 0);
+  };
+  on(el, { o(v) { ans[i] = qs[i].opts[v]; show(); }, comp(v) { ans[i] = v; show(); }, back() { i--; show(); }, next() { if (i === qs.length - 1) end(); else { i++; show(); scrollTo(0, 0); } }, again: () => render() });
+  show();
+}
+
+const app = document.getElementById('app'), pop = document.getElementById('pop');
+const total = MODS.reduce((n, m) => n + m.steps.length, 0);
+const doneIn = m => m.steps.filter((_, i) => S.done[`${m.id}.${i}`]).length;
+const bar = p => `<div class="bar"><i style="width:${p}%"></i></div>`;
+const pct = () => Math.round(MODS.reduce((n, m) => n + doneIn(m), 0) / total * 100);
+
+function home(el) {
+  let next = null;
+  for (const m of MODS) { const i = m.steps.findIndex((_, i) => !S.done[`${m.id}.${i}`]); if (i >= 0) { next = `#/${m.id}/${i}`; break; } }
+  const fresh = pct() === 0;
+  el.innerHTML = `<h1 style="font-size:2rem">${fresh ? 'Seu primeiro emprego em DevOps começa em uma pastelaria' : 'Bom ver você de novo'}</h1>
+    <p class="lead">${fresh ? 'Você é júnior na PastelApp e vai aprender Docker e Kubernetes mexendo nas coisas. Não precisa saber nada antes, nem instalar nada. Aqui, quebrar é permitido.' : `Você já completou ${pct()}% das lições.`}</p>
+    <a class="btn main" href="${next || '#/prova'}" style="display:inline-block;text-decoration:none">${fresh ? 'Começar' : next ? 'Continuar de onde parei' : 'Fazer a prova final'}</a>
+    <div class="mods">${MODS.map((m, i) => `<button class="mod" data-a="go" data-v="${m.id}/0"><span class="ico">${m.ico}</span><b>${i + 1}. ${m.t}</b><span class="small">${m.d}</span>${bar(doneIn(m) / m.steps.length * 100)}<span class="small">${doneIn(m)} de ${m.steps.length} lições</span></button>`).join('')}
+    <button class="mod" data-a="go" data-v="prova"><span class="ico">🎓</span><b>Prova final</b><span class="small">${PROVA.length} perguntas no estilo de entrevista${S.best === null ? '' : `. Melhor nota: ${S.best}%`}</span></button>
+    <button class="mod" data-a="go" data-v="entrevista"><span class="ico">🎤</span><b>Treino de entrevista</b><span class="small">Responda em voz alta e compare</span></button>
+    <button class="mod" data-a="go" data-v="glossario"><span class="ico">📖</span><b>Glossário</b><span class="small">Todas as palavras difíceis, explicadas</span></button></div>`;
+  on(el, { go(v) { location.hash = '#/' + v; } });
+}
+
+function lesson(el, m, i) {
+  const s = m.steps[i], key = `${m.id}.${i}`, last = i === m.steps.length - 1, mi = MODS.indexOf(m);
+  const next = !last ? `#/${m.id}/${i + 1}` : MODS[mi + 1] ? `#/${MODS[mi + 1].id}/0` : '#/prova';
+  el.innerHTML = `<span class="small">${m.ico} ${m.t}</span><div class="steps">${m.steps.map((x, j) => `<button data-a="go" data-v="${j}" aria-label="Lição ${j + 1}: ${esc(x.t)}" title="${esc(x.t)}"></button>`).join('')}</div>
+    <h1>${s.t}</h1><div class="txt">${fmt(s.txt)}</div>${s.ana ? `<div class="ana">💡 ${fmt(s.ana)}</div>` : ''}
+    <div class="stage"><div class="missao"></div><div class="w"></div></div><div class="after">${fmt(s.after)}</div>
+    <div class="nav"><a class="btn" style="text-decoration:none" href="${i ? `#/${m.id}/${i - 1}` : '#/'}">← Voltar</a><a class="btn nx" style="text-decoration:none" href="${next}"></a></div>`;
+  const draw = () => {
+    const ok = S.done[key];
+    el.querySelector('.missao').className = 'missao' + (ok ? ' ok' : '');
+    el.querySelector('.missao').innerHTML = `<span>${ok ? '✅' : '🎯'}</span><span>${s.m}</span>`;
+    el.querySelector('.after').classList.toggle('show', !!ok);
+    const nx = el.querySelector('.nx'); nx.classList.toggle('main', !!ok);
+    nx.textContent = !ok ? 'Pular por enquanto →' : !last ? 'Próxima lição →' : MODS[mi + 1] ? 'Próximo módulo →' : 'Ir para a prova final →';
+    el.querySelectorAll('.steps button').forEach((b, j) => { b.className = (S.done[`${m.id}.${j}`] ? 'done ' : '') + (j === i ? 'cur' : ''); });
+    const p = document.querySelector('header .bar i'); p.style.width = pct() + '%'; document.querySelector('header .pct').textContent = pct() + '%';
+  };
+  on(el.querySelector('.steps'), { go(j) { location.hash = `#/${m.id}/${j}`; } });
+  s.w(el.querySelector('.w'), () => { if (!S.done[key]) { S.done[key] = 1; save(); draw(); } });
+  draw();
+}
+
+function render() {
+  stopTimers(); pop.hidden = true;
+  const [a, b] = location.hash.replace(/^#\/?/, '').split('/'), m = MODS.find(x => x.id === a);
+  app.innerHTML = `<div class="toldo"></div><header><button class="logo" data-home>🥟 DevOps do Zero</button>${bar(pct())}<span class="pct">${pct()}%</span></header><main></main>`;
+  const el = app.querySelector('main');
+  if (m) lesson(el, m, Math.min(Math.max(0, +b || 0), m.steps.length - 1));
+  else if (a === 'prova') prova(el);
+  else if (a === 'entrevista') el.innerHTML = `<h1>Treino de entrevista</h1><p class="lead">Leia a pergunta, responda <b>em voz alta</b> e só então abra o exemplo. Use as suas palavras; decorar soa falso.</p>${FICHAS.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join('')}`;
+  else if (a === 'glossario') el.innerHTML = `<h1>Glossário</h1>${Object.keys(G).sort((x, y) => x.localeCompare(y, 'pt-BR')).map(k => `<p class="txt"><b>${k}</b>: ${G[k]}</p>`).join('')}`;
+  else home(el);
+  scrollTo(0, 0);
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-g]');
+  if (e.target.closest('[data-home]')) location.hash = '#/';
+  pop.hidden = !g;
+  if (g) pop.innerHTML = `<b>${g.dataset.g}</b>: ${G[g.dataset.g]}`;
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') pop.hidden = true; });
+addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>
