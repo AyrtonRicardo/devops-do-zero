@@ -256,7 +256,11 @@ details[open] { padding-bottom: var(--s4); }
 details > :not(summary) { margin-top: var(--s3); }
 summary { padding-block: var(--s3); font-weight: 600; cursor: pointer; }
 summary:hover { color: var(--blue-text); }
-.ia ul { padding-left: var(--s5); }
+.ia ul, .ia ol { margin: 0; padding-left: var(--s5); }
+.ia li + li { margin-top: var(--s1); }
+.stage.ia { justify-items: start; }
+.stage.ia label { width: 100%; }
+.stage.ia select { justify-self: start; font-weight: 400; }
 .ia label { display: grid; gap: var(--s1); font-weight: 600; }
 .ia input, .ia textarea { width: 100%; font-weight: 400; }
 .ia textarea { font: 0.9rem/1.5 var(--mono); resize: vertical; }

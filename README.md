@@ -28,6 +28,7 @@ Pronto! Funciona no computador e no celular.
 - Travou? No fim de cada lição, abra **Não entendeu? Peça ajuda a uma IA**. Ali tem um texto pronto para copiar e colar no ChatGPT, Claude ou Gemini.
 - Faça um módulo por dia, sem pressa. O curso todo leva de 6 a 9 horas.
 - Prefere fundo escuro? Clique na **lua**, no canto de cima. O sol volta para o claro.
+- Quer treinar falando? Em **Treino de entrevista** tem um texto pronto para uma IA entrevistar você por voz.
 - Quer fazer tudo de novo? Na página inicial, clique em **Recomeçar do zero**.
 - Seu progresso fica salvo no navegador. Use sempre o **mesmo navegador**. Se baixou o arquivo, deixe na **mesma pasta**.
 
